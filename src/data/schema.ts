@@ -45,6 +45,7 @@ export const PortfolioSchema = z.object({
     z.object({
       id,
       title: text.min(1),
+      category: text.default(''), // card corner label, e.g. "Local AI"
       description: text,
       imageUrl: safeUrl,
       tags,
@@ -59,7 +60,8 @@ export const PortfolioSchema = z.object({
       title: text.min(1),
       issuer: text,
       date: text, // "YYYY-MM" or "" when undated
-      kind: z.enum(['award', 'certification', 'coursework']),
+      kind: z.enum(['award', 'hackathon', 'certification', 'coursework']),
+      tags: tags.default([]),
       url: safeUrl,
     }),
   ),

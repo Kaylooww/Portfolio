@@ -168,8 +168,10 @@
 <feBlend mode="normal" in="SourceGraphic" in2="effect1_dropShadow_0_1" result="shape"/>
 </filter>
 <clipPath id="clip0_0_1">
+<rect width="1440" height="900" fill="white"/>
 </clipPath>
 <clipPath id="clip1_0_1">
+<rect width="1440" height="900" fill="white"/>
 </clipPath>
 </defs>
 </svg>

@@ -11,6 +11,7 @@ this document. Phase 1 encodes it as a zod schema in `src/data/schema.ts`; the T
 - URLs are validated as `http(s):` or `mailto:` only — no `javascript:` (XSS guard, docs/04).
 - Optional sections (`experience`) render nothing when empty; cars that would be empty are hidden from the dock.
 - `meta.lastUpdated` is set by `publish()`, not by the editor UI.
+- `projects[].category` and `certifications[].tags` were added in Phase 2 with defaults (`""`, `[]`), so older files still validate — no version bump.
 
 ## Shape
 
@@ -56,6 +57,7 @@ this document. Phase 1 encodes it as a zod schema in `src/data/schema.ts`; the T
     {
       "id": "proj-1",
       "title": "OmniRead",
+      "category": "Web · Live",
       "description": "DRM-free ebook bookstore with a persistent cart.",
       "imageUrl": "",
       "tags": ["Python 3.12", "Django 6.1", "PostgreSQL", "Supabase", "Render"],
@@ -70,7 +72,8 @@ this document. Phase 1 encodes it as a zod schema in `src/data/schema.ts`; the T
       "title": "Future Forge: The ALMA Hackathon",
       "issuer": "Team Lukydizy — Global Education Center, Lahug, Cebu City",
       "date": "2026-10",
-      "kind": "award",
+      "kind": "hackathon",
+      "tags": ["Hackathon", "Team Lukydizy"],
       "url": ""
     },
     {
@@ -79,6 +82,7 @@ this document. Phase 1 encodes it as a zod schema in `src/data/schema.ts`; the T
       "issuer": "Cebu Institute of Technology – University",
       "date": "",
       "kind": "coursework",
+      "tags": ["Cisco", "Routing & Networking"],
       "url": ""
     }
   ],
@@ -96,8 +100,8 @@ Figma shows placeholder link labels; the owner fills real URLs via Edit Mode.
 |---|---|---|
 | `education` | 01 | coursework → tag pills |
 | `skills` | 02 | category → pill group |
-| `projects` | 03 | bento grid, `featured` spans 2 columns |
-| `certifications` | 04 | timeline, sorted by `date` desc, `kind` drives the badge |
+| `projects` | 03 | 3-column grid; `featured` gets the cyan highlight border; `category` is the card's corner label; Live/Repo links render only when the URL is set |
+| `certifications` | 04 | timeline, sorted by `date` desc (undated last); `kind` ∈ award · hackathon · certification · coursework drives the dot colour (emerald for award/hackathon) |
 | `profile.socials` + `profile.location` | 05 | quick-copy tiles |
 | `experience` | (spec only) | rendered under Car 04 if non-empty; no Figma frame yet |
 | `profile.name/handle/tagline/bio` | hero | top nav + headline |

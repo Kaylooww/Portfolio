@@ -3,7 +3,7 @@
 /*
  * Design tokens — mirrored from the Figma file "Kyle Castro — Space Train Portfolio"
  * (variables collection "Space Train Tokens"). Source of truth: docs/03_DESIGN_SYSTEM.md.
- * Fonts are self-hosted in Phase 2 (@fontsource), never loaded from a third-party CDN (CSP, docs/04).
+ * Fonts are self-hosted (@fontsource-variable, imported in main.tsx), never from a CDN (CSP, docs/04).
  */
 @theme {
   --color-white: #ffffff;
@@ -17,9 +17,9 @@
   --color-steel: #1b2540;
   --color-panel: #0b1224;
 
-  --font-display: 'Space Grotesk', 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
-  --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  --font-display: 'Space Grotesk Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
 
   --radius-card: 24px;
   --radius-pill: 999px;
@@ -28,6 +28,23 @@
   --shadow-glow-cyan: 0 0 10px rgb(56 189 248 / 0.9), 0 0 36px rgb(56 189 248 / 0.45);
   --shadow-glow-emerald: 0 0 10px rgb(52 211 153 / 0.9), 0 0 36px rgb(52 211 153 / 0.45);
   --shadow-depth-light: 0 12px 32px rgb(15 23 42 / 0.08);
+}
+
+/* Figma text styles that repeat everywhere (docs/03 §Type). */
+@utility text-mono-label {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+@utility text-mono-caption {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 14px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
 }
 
 @media (prefers-reduced-motion: reduce) {

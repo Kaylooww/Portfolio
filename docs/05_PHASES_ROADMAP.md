@@ -7,8 +7,8 @@ Work proceeds **one phase at a time**. A phase is done only when its acceptance 
 |---|---|---|
 | 0 | Scaffold | ✅ done |
 | 1 | Data layer | ✅ done |
-| 2 | Design tokens + static cars | ⏳ next |
-| 3 | Navigation + motion | ⏳ |
+| 2 | Design tokens + static cars | ✅ done |
+| 3 | Navigation + motion | ⏳ next |
 | 4 | 3D hero (optional) | ⏳ |
 | 5 | Owner Edit Mode | ⏳ |
 | 6 | Ship | ⏳ |
@@ -31,11 +31,11 @@ Work proceeds **one phase at a time**. A phase is done only when its acceptance 
 - **Tests:** schema accepts default data, rejects `javascript:` URLs; loadPublic → fallback on 404/network/invalid JSON (mock `fetch`); draft round-trip; export/import round-trip.
 - **Accept:** no UI change; all storage paths covered by tests.
 
-## Phase 2 — Design tokens + static cars
+## Phase 2 — Design tokens + static cars ✅
 
 - Self-host fonts (`@fontsource/space-grotesk`, `inter`, `jetbrains-mono`).
-- Primitives: `GlassCard`, `Tag`, `Pill`, `Button`, `Toast`.
-- Export the hero train from Figma as SVG → `public/assets/train.svg` (skill: `figma-sync`).
+- Primitives: `GlassCard`, `TagList`, `ExternalLink`, inline icons. (`Toast`/`Modal` move to Phase 5, the first phase that needs them.)
+- Export the hero train, cabin interior and bulkhead door from Figma as SVG → `public/assets/` (skill: `figma-sync`).
 - `features/hero` (Figma 02), `features/cabin` shell + five car renderers (Figma 03, 05–08), `features/dock` (CarDock, HUD).
 - Plain state navigation (no animation yet): hero → click → Car 01; dock switches cars.
 - **Accept:** each car visually matches its Figma frame at 1440×900; mobile layout (≤ 768 px) stacks cards and turns the dock into a scrollable pill row; axe has no serious violations.

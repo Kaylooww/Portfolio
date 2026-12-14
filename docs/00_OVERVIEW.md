@@ -27,7 +27,7 @@ Two hard constraints shape everything:
 |---|---|---|
 | Vite + React + TS + Tailwind scaffold, tokens, docs, skills | ✅ present | 0 |
 | Schema + validation + default data + storageService (37 tests) | ✅ present | 1 |
-| Static hero + five cabin cars rendered from data | ⏳ not yet | 2 |
+| Static hero + five cabin cars rendered from data, dock navigation, axe-clean (48 tests) | ✅ present | 2 |
 | Loader → board → door-transition choreography | ⏳ not yet | 3 |
 | three.js 3D hero train | ⏳ not yet (optional) | 4 |
 | Owner Edit Mode (auth, toolbar, inline editors, publish) | ⏳ not yet | 5 |
