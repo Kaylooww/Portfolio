@@ -1,0 +1,103 @@
+# 02 — Data schema (`portfolio.json`)
+
+The spec's schema merged with the Figma content model. Every UI section renders strictly from
+this document. Phase 1 encodes it as a zod schema in `src/data/schema.ts`; the TS types are
+`z.infer`-ed from it (one source of truth).
+
+## Rules
+
+- `meta.schemaVersion` is bumped on breaking changes; `storageService` migrates older versions.
+- Every list item has a stable string `id` (`proj-…`, `cat-…`). Reorder changes array order, never ids.
+- URLs are validated as `http(s):` or `mailto:` only — no `javascript:` (XSS guard, docs/04).
+- Optional sections (`experience`) render nothing when empty; cars that would be empty are hidden from the dock.
+- `meta.lastUpdated` is set by `publish()`, not by the editor UI.
+
+## Shape
+
+```json
+{
+  "meta": { "schemaVersion": 1, "lastUpdated": "2026-12-15T00:00:00Z", "themeAccent": "#38BDF8" },
+  "profile": {
+    "name": "Kyle Angelo C. Castro",
+    "handle": "@Kaylooww",
+    "role": "BS Information Technology Student · Developer",
+    "tagline": "Next stop: my work.",
+    "bio": "A five-car express through education, skills, projects, certifications and contact. Board when ready.",
+    "location": "Cebu City, Philippines",
+    "availableForWork": true,
+    "avatarUrl": "",
+    "resumeUrl": "",
+    "socials": [
+      { "id": "soc-1", "platform": "Email", "url": "mailto:kyleangelo.castro@cit.edu" },
+      { "id": "soc-2", "platform": "GitHub", "url": "https://github.com/Kaylooww" },
+      { "id": "soc-3", "platform": "Portfolio", "url": "https://kyleangelocastro.vercel.app" }
+    ]
+  },
+  "education": [
+    {
+      "id": "edu-1",
+      "degree": "Bachelor of Science in Information Technology (BSIT)",
+      "institution": "Cebu Institute of Technology – University",
+      "detail": "3rd Year, Section G1",
+      "coursework": [
+        "Object-Oriented Programming", "Cisco Routing & Networking (IT227G)",
+        "Database Systems (MySQL & Django)", "React Web Development (CSIT340)",
+        "Human-Computer Interaction", "Agile Project Management", "Data Analytics (IT365)"
+      ]
+    }
+  ],
+  "skills": [
+    { "id": "cat-1", "category": "Frontend", "items": ["React", "Next.js", "Tailwind CSS", "Vite", "HTML5/CSS3"] },
+    { "id": "cat-2", "category": "Backend & Database", "items": ["Python", "Django", "FastAPI", "PHP", "PostgreSQL", "Supabase", "MySQL"] },
+    { "id": "cat-3", "category": "Mobile & Desktop", "items": ["Java Swing", "Android Studio"] },
+    { "id": "cat-4", "category": "DevOps & Workflow", "items": ["Git", "GitHub", "Vercel", "Render", "Claude Code CLI", "Aseprite"] }
+  ],
+  "projects": [
+    {
+      "id": "proj-1",
+      "title": "OmniRead",
+      "description": "DRM-free ebook bookstore with a persistent cart.",
+      "imageUrl": "",
+      "tags": ["Python 3.12", "Django 6.1", "PostgreSQL", "Supabase", "Render"],
+      "liveUrl": "",
+      "repoUrl": "",
+      "featured": true
+    }
+  ],
+  "certifications": [
+    {
+      "id": "cert-1",
+      "title": "Future Forge: The ALMA Hackathon",
+      "issuer": "Team Lukydizy — Global Education Center, Lahug, Cebu City",
+      "date": "2026-10",
+      "kind": "award",
+      "url": ""
+    },
+    {
+      "id": "cert-2",
+      "title": "Cisco Networking & Routing Coursework (IT227G)",
+      "issuer": "Cebu Institute of Technology – University",
+      "date": "",
+      "kind": "coursework",
+      "url": ""
+    }
+  ],
+  "experience": []
+}
+```
+
+The full default project list (OmniRead, PinPoint, Alloca, Rot (BrainRot), Gulayan, Anysukhi)
+lives in `src/data/defaultData.ts` from Phase 1. **Live/repo URLs are intentionally blank** — the
+Figma shows placeholder link labels; the owner fills real URLs via Edit Mode.
+
+## Section → car mapping
+
+| JSON key | Car | Notes |
+|---|---|---|
+| `education` | 01 | coursework → tag pills |
+| `skills` | 02 | category → pill group |
+| `projects` | 03 | bento grid, `featured` spans 2 columns |
+| `certifications` | 04 | timeline, sorted by `date` desc, `kind` drives the badge |
+| `profile.socials` + `profile.location` | 05 | quick-copy tiles |
+| `experience` | (spec only) | rendered under Car 04 if non-empty; no Figma frame yet |
+| `profile.name/handle/tagline/bio` | hero | top nav + headline |

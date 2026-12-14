@@ -1,0 +1,78 @@
+import { z } from 'zod';
+
+/** Only http(s) and mailto may become an href/src (XSS guard, docs/04). Empty = not set. */
+export function isSafeUrl(value: string): boolean {
+  if (value === '') return true;
+  try {
+    return ['http:', 'https:', 'mailto:'].includes(new URL(value).protocol);
+  } catch {
+    return false;
+  }
+}
+
+const safeUrl = z
+  .string()
+  .trim()
+  .refine(isSafeUrl, { message: 'URL must start with https://, http:// or mailto:' });
+
+const id = z.string().min(1);
+const text = z.string().trim();
+const tags = z.array(text.min(1));
+
+export const PortfolioSchema = z.object({
+  meta: z.object({
+    schemaVersion: z.literal(1),
+    lastUpdated: z.string(),
+    themeAccent: z.string().regex(/^#[0-9a-fA-F]{6}$/, 'themeAccent must be a #RRGGBB colour'),
+  }),
+  profile: z.object({
+    name: text.min(1),
+    handle: text,
+    role: text,
+    tagline: text,
+    bio: text,
+    location: text,
+    availableForWork: z.boolean(),
+    avatarUrl: safeUrl,
+    resumeUrl: safeUrl,
+    socials: z.array(z.object({ id, platform: text.min(1), url: safeUrl })),
+  }),
+  education: z.array(
+    z.object({ id, degree: text.min(1), institution: text, detail: text, coursework: tags }),
+  ),
+  skills: z.array(z.object({ id, category: text.min(1), items: tags })),
+  projects: z.array(
+    z.object({
+      id,
+      title: text.min(1),
+      description: text,
+      imageUrl: safeUrl,
+      tags,
+      liveUrl: safeUrl,
+      repoUrl: safeUrl,
+      featured: z.boolean(),
+    }),
+  ),
+  certifications: z.array(
+    z.object({
+      id,
+      title: text.min(1),
+      issuer: text,
+      date: text, // "YYYY-MM" or "" when undated
+      kind: z.enum(['award', 'certification', 'coursework']),
+      url: safeUrl,
+    }),
+  ),
+  experience: z
+    .array(z.object({ id, role: text.min(1), company: text, period: text, highlights: tags }))
+    .default([]),
+});
+
+export type PortfolioData = z.infer<typeof PortfolioSchema>;
+
+/** First validation problem as one human-readable line, e.g. "projects.0.liveUrl: URL must start…". */
+export function firstIssue(error: z.ZodError): string {
+  const issue = error.issues[0];
+  if (!issue) return 'Unknown validation error';
+  return issue.path.length ? `${issue.path.join('.')}: ${issue.message}` : issue.message;
+}

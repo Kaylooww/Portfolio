@@ -1,0 +1,31 @@
+import { INITIAL_PORTFOLIO_DATA } from '../../src/data/defaultData';
+import { PortfolioSchema, isSafeUrl } from '../../src/data/schema';
+
+describe('PortfolioSchema', () => {
+  it('accepts the built-in default data', () => {
+    expect(PortfolioSchema.safeParse(INITIAL_PORTFOLIO_DATA).success).toBe(true);
+  });
+
+  it('has the Figma content: 5 sections worth of data', () => {
+    expect(INITIAL_PORTFOLIO_DATA.projects).toHaveLength(6);
+    expect(INITIAL_PORTFOLIO_DATA.skills).toHaveLength(4);
+    expect(INITIAL_PORTFOLIO_DATA.certifications).toHaveLength(2);
+  });
+
+  it.each(['javascript:alert(1)', 'data:text/html,x', 'not a url'])('rejects unsafe URL %s', (url) => {
+    const bad = structuredClone(INITIAL_PORTFOLIO_DATA);
+    bad.projects[0]!.liveUrl = url;
+    const result = PortfolioSchema.safeParse(bad);
+    expect(result.success).toBe(false);
+  });
+
+  it.each(['', 'https://x.dev', 'http://x.dev', 'mailto:a@b.c'])('allows %s', (url) => {
+    expect(isSafeUrl(url)).toBe(true);
+  });
+
+  it('defaults a missing experience list to []', () => {
+    const { experience: _omit, ...rest } = INITIAL_PORTFOLIO_DATA;
+    const result = PortfolioSchema.parse(rest);
+    expect(result.experience).toEqual([]);
+  });
+});

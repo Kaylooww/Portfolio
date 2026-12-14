@@ -1,0 +1,49 @@
+# 00 — Overview
+
+**Space Train Portfolio** — the personal portfolio of Kyle Angelo C. Castro (@Kaylooww),
+3rd-year BS Information Technology student at Cebu Institute of Technology – University.
+
+Visitors land on a white "architectural" hero with a hovering five-car bullet train, click the
+train to board, and ride through five deep-space cabin cars — one per portfolio section:
+
+| Car | Section | Figma frame |
+|-----|---------|-------------|
+| 01 | Education | `03 — Car 01 · Education` |
+| 02 | Skills | `05 — Car 02 · Skills` |
+| 03 | Projects | `06 — Car 03 · Projects` |
+| 04 | Certifications & Awards | `07 — Car 04 · Certifications & Awards` |
+| 05 | Contact Me | `08 — Car 05 · Contact Me` |
+
+Two hard constraints shape everything:
+
+1. **No backend, no database.** Content is one `portfolio.json` stored in a public GitHub Gist,
+   with a hardcoded fallback so the site never renders blank (docs/02, docs/06).
+2. **Owner-only Edit Mode** in the browser. Security comes from a GitHub token that only the owner
+   holds — never from a password in the code (docs/04).
+
+## Truth table (keep this current — it is the source of truth for "what exists")
+
+| Capability | Status | Phase |
+|---|---|---|
+| Vite + React + TS + Tailwind scaffold, tokens, docs, skills | ✅ present | 0 |
+| Schema + validation + default data + storageService (37 tests) | ✅ present | 1 |
+| Static hero + five cabin cars rendered from data | ⏳ not yet | 2 |
+| Loader → board → door-transition choreography | ⏳ not yet | 3 |
+| three.js 3D hero train | ⏳ not yet (optional) | 4 |
+| Owner Edit Mode (auth, toolbar, inline editors, publish) | ⏳ not yet | 5 |
+| A11y/perf/SEO pass, CSP headers, Vercel deploy | ⏳ not yet | 6 |
+
+## Run it
+
+```bash
+npm install
+npm run dev        # http://localhost:5173
+npm test           # vitest
+npm run build      # typecheck + production bundle in dist/
+```
+
+## Source documents
+
+- Visual design: Figma "Kyle Castro — Space Train Portfolio" (docs/08).
+- Behaviour/persistence: `owner-only-database-free-portfolio-edit-mode-spec.txt` (summarised in docs/02 and docs/04).
+- Motion reference: the owner's three.js prototype `Kyle Angelo C. Castro — 3D Space Train Portfolio (4).html` (docs/03 §Motion).
