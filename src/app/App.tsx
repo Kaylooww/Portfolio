@@ -112,6 +112,11 @@ export default function App() {
           world={world}
           onBoard={() => setView({ scene: 'cabin', car: 0 })}
           onEditRequest={openEditor}
+          facts={[
+            { label: 'projects', value: data.projects.length },
+            { label: 'skills', value: data.skills.reduce((n, c) => n + c.items.length, 0) },
+            { label: 'awards & certs', value: data.certifications.length },
+          ]}
         />
       )}
       {view.scene === 'cabin' && <Cabin car={view.car} data={data} world={world} onNavigate={navigate} onExit={exit} />}

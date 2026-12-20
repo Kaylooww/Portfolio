@@ -12,14 +12,14 @@ describe('PortfolioSchema', () => {
     expect(INITIAL_PORTFOLIO_DATA.certifications).toHaveLength(2);
   });
 
-  it.each(['javascript:alert(1)', 'data:text/html,x', 'not a url'])('rejects unsafe URL %s', (url) => {
+  it.each(['javascript:alert(1)', 'data:text/html,x', 'not a url', '//evil.example/x.png'])('rejects unsafe URL %s', (url) => {
     const bad = structuredClone(INITIAL_PORTFOLIO_DATA);
     bad.projects[0]!.liveUrl = url;
     const result = PortfolioSchema.safeParse(bad);
     expect(result.success).toBe(false);
   });
 
-  it.each(['', 'https://x.dev', 'http://x.dev', 'mailto:a@b.c'])('allows %s', (url) => {
+  it.each(['', 'https://x.dev', 'http://x.dev', 'mailto:a@b.c', '/assets/profile.webp'])('allows %s', (url) => {
     expect(isSafeUrl(url)).toBe(true);
   });
 

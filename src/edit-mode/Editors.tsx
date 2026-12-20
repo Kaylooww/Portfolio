@@ -28,7 +28,7 @@ function Field({ label, error, children }: { label: string; error?: string; chil
 }
 
 function Text({ label, value, onChange, url = false }: { label: string; value: string; onChange: Set<string>; url?: boolean }) {
-  const error = url && !isSafeUrl(value.trim()) ? 'Must start with https://, http:// or mailto:' : undefined;
+  const error = url && !isSafeUrl(value.trim()) ? 'Must start with https://, http://, mailto: or /' : undefined;
   return (
     <Field label={label} error={error}>
       {(id) => (
@@ -206,7 +206,10 @@ export function SectionEditor({ section, data, onChange }: { section: Section; d
           <Area label="Bio" value={p.bio} onChange={setP('bio')} />
           <Text label="Location" value={p.location} onChange={setP('location')} />
           <Check label="Available for work" value={p.availableForWork} onChange={setP('availableForWork')} />
-          <Text label="Avatar URL" url value={p.avatarUrl} onChange={setP('avatarUrl')} />
+          <Text label="Photo URL" url value={p.avatarUrl} onChange={setP('avatarUrl')} />
+          {p.avatarUrl.trim() && !p.avatarUrl.trim().startsWith('mailto:') && isSafeUrl(p.avatarUrl.trim()) && (
+            <img src={p.avatarUrl.trim()} alt="Preview of your photo" className="size-24 rounded-full border border-slate-700 object-cover object-top" />
+          )}
           <Text label="Résumé URL" url value={p.resumeUrl} onChange={setP('resumeUrl')} />
           <h3 className="pt-2 font-mono text-xs tracking-[0.12em] text-cyan uppercase">Socials</h3>
           <List items={p.socials} onChange={setP('socials')} prefix="soc" noun="Link" blank={() => ({ platform: '', url: '' })} title={(s) => s.platform}>
@@ -260,7 +263,7 @@ export function SectionEditor({ section, data, onChange }: { section: Section; d
               <Text label="Corner label" value={p.category} onChange={(category) => setP({ ...p, category })} />
               <Area label="Description" value={p.description} onChange={(description) => setP({ ...p, description })} />
               <Text label="Image URL" url value={p.imageUrl} onChange={(imageUrl) => setP({ ...p, imageUrl })} />
-              {/^https?:\/\//.test(p.imageUrl.trim()) && isSafeUrl(p.imageUrl.trim()) && (
+              {p.imageUrl.trim() && !p.imageUrl.trim().startsWith('mailto:') && isSafeUrl(p.imageUrl.trim()) && (
                 <img src={p.imageUrl.trim()} alt={`Preview of ${p.title || 'project'} image`} className="max-h-40 rounded-md border border-slate-700 object-cover" />
               )}
               <Tags label="Tech tags" addLabel="Add tag" items={p.tags} onChange={(tags) => setP({ ...p, tags })} />

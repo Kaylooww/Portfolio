@@ -1,8 +1,8 @@
 import { z } from 'zod';
 
-/** Only http(s) and mailto may become an href/src (XSS guard, docs/04). Empty = not set. */
+/** Only http(s), mailto and same-site paths ("/assets/…") may become an href/src (XSS guard, docs/04). Empty = not set. */
 export function isSafeUrl(value: string): boolean {
-  if (value === '') return true;
+  if (value === '' || /^\/(?!\/)/.test(value)) return true; // "/x" is same-origin; "//host" is not
   try {
     return ['http:', 'https:', 'mailto:'].includes(new URL(value).protocol);
   } catch {
@@ -13,7 +13,7 @@ export function isSafeUrl(value: string): boolean {
 const safeUrl = z
   .string()
   .trim()
-  .refine(isSafeUrl, { message: 'URL must start with https://, http:// or mailto:' });
+  .refine(isSafeUrl, { message: 'URL must start with https://, http://, mailto: or /' });
 
 const id = z.string().min(1);
 const text = z.string().trim();

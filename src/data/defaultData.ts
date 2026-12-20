@@ -15,7 +15,7 @@ export const INITIAL_PORTFOLIO_DATA: PortfolioData = {
     bio: 'A five-car express through education, skills, projects, certifications and contact. Board when ready.',
     location: 'Cebu City, Philippines',
     availableForWork: true,
-    avatarUrl: '',
+    avatarUrl: '/assets/profile.webp',
     resumeUrl: '',
     socials: [
       { id: 'soc-1', platform: 'Email', url: 'mailto:kyleangelo.castro@cit.edu' },

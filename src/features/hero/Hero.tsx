@@ -16,6 +16,8 @@ type Props = {
   world?: World | null;
   /** Triple-click on the copyright year opens the Edit Mode auth modal (docs/04). */
   onEditRequest?: () => void;
+  /** Counts shown on the profile card, taken from the same data as the cars. */
+  facts?: { label: string; value: number }[];
 };
 
 const KC_FLIGHT_MS = 900;
@@ -43,7 +45,7 @@ function BoardButton({ onBoard, className }: { onBoard: () => void; className: s
 }
 
 /** White exterior hero (Figma frames 02, 02a intro, 02b float, 02c boarding, 02d exiting). */
-export function Hero({ profile, onBoard, entry = 'none', world = null, onEditRequest }: Props) {
+export function Hero({ profile, onBoard, entry = 'none', world = null, onEditRequest, facts = [] }: Props) {
   const [reduced] = useState(reducedMotion);
   const root = useRef<HTMLDivElement>(null);
   const stage = useRef<HTMLDivElement>(null);
@@ -187,6 +189,7 @@ export function Hero({ profile, onBoard, entry = 'none', world = null, onEditReq
           {profile.tagline}
         </h1>
         <p className="mt-3 max-w-[400px] text-[15px] leading-6 text-slate-500">{profile.bio}</p>
+        <ProfileCard profile={profile} facts={facts} />
         {world && <BoardButton onBoard={() => void board()} className="mt-8 flex w-fit" />}
       </main>
 
@@ -231,5 +234,44 @@ export function Hero({ profile, onBoard, entry = 'none', world = null, onEditReq
       {entry === 'intro' && !reduced && <KcEmblem ref={kc} className={`${EMBLEM_ANCHOR} pointer-events-none z-40`} />}
       <div ref={veil} aria-hidden="true" className="pointer-events-none fixed inset-0 z-30 bg-space opacity-0" />
     </div>
+  );
+}
+
+/** Simplified portfolio at a glance, before boarding: photo, who, where, and what's on board. */
+function ProfileCard({ profile, facts }: { profile: PortfolioData['profile']; facts: { label: string; value: number }[] }) {
+  return (
+    <section
+      aria-label="Profile summary"
+      className="mt-6 flex max-w-[400px] items-center gap-4 rounded-2xl border border-mist bg-white/90 p-4 shadow-depth-light backdrop-blur-sm"
+    >
+      {profile.avatarUrl && (
+        <img
+          src={profile.avatarUrl}
+          alt={`Photo of ${profile.name}`}
+          width={72}
+          height={72}
+          className="size-[72px] shrink-0 rounded-full border border-mist object-cover object-top"
+        />
+      )}
+      <div className="min-w-0">
+        <p className="font-display text-base font-bold">{profile.name}</p>
+        <p className="text-sm text-slate-600">{profile.role}</p>
+        {profile.availableForWork && (
+          <p className="mt-1 flex items-center gap-1.5 text-xs font-medium text-emerald-700">
+            <span aria-hidden="true" className="size-1.5 rounded-full bg-emerald" />
+            Available for work
+          </p>
+        )}
+        {facts.length > 0 && (
+          <ul className="mt-2 flex flex-wrap gap-x-3 gap-y-1 font-mono text-[11px] tracking-[0.08em] text-slate-600 uppercase">
+            {facts.map((f) => (
+              <li key={f.label}>
+                <span className="font-bold text-ink">{f.value}</span> {f.label}
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </section>
   );
 }

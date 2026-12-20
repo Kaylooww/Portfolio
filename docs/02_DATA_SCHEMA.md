@@ -8,7 +8,8 @@ this document. Phase 1 encodes it as a zod schema in `src/data/schema.ts`; the T
 
 - `meta.schemaVersion` is bumped on breaking changes; `storageService` migrates older versions.
 - Every list item has a stable string `id` (`proj-…`, `cat-…`). Reorder changes array order, never ids.
-- URLs are validated as `http(s):` or `mailto:` only — no `javascript:` (XSS guard, docs/04).
+- URLs are validated as `http(s):`, `mailto:` or a same-site path like `/assets/profile.webp` (not `//host`) — no `javascript:` (XSS guard, docs/04).
+- `profile.avatarUrl` is the owner's photo, shown on the hero profile card and in Car 05.
 - Optional sections (`experience`) render nothing when empty; cars that would be empty are hidden from the dock.
 - `meta.lastUpdated` is set by `publish()`, not by the editor UI.
 - `projects[].category` and `certifications[].tags` were added in Phase 2 with defaults (`""`, `[]`), so older files still validate — no version bump.
@@ -26,7 +27,7 @@ this document. Phase 1 encodes it as a zod schema in `src/data/schema.ts`; the T
     "bio": "A five-car express through education, skills, projects, certifications and contact. Board when ready.",
     "location": "Cebu City, Philippines",
     "availableForWork": true,
-    "avatarUrl": "",
+    "avatarUrl": "/assets/profile.webp",
     "resumeUrl": "",
     "socials": [
       { "id": "soc-1", "platform": "Email", "url": "mailto:kyleangelo.castro@cit.edu" },

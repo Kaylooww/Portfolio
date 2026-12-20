@@ -188,7 +188,21 @@ function ContactCar({ profile }: { profile: PortfolioData['profile'] }) {
       title="Let’s build something together."
       className="max-w-[780px]"
     >
-      <p className="mt-4 text-[15px] text-slate-400">Email is the fastest way to reach me. Code lives on GitHub.</p>
+      <div className="mt-4 flex items-center gap-4">
+        {profile.avatarUrl && (
+          <img
+            src={profile.avatarUrl}
+            alt={`Photo of ${profile.name}`}
+            width={80}
+            height={80}
+            className="size-20 shrink-0 rounded-full border border-cyan/30 object-cover object-top"
+          />
+        )}
+        <div>
+          <p className="font-display text-lg font-bold text-white">{profile.name}</p>
+          <p className="text-[15px] text-slate-400">Email is the fastest way to reach me. Code lives on GitHub.</p>
+        </div>
+      </div>
       <ul className="mt-6 grid gap-4 md:grid-cols-2">
         {tiles.map((t, i) => (
           <li
