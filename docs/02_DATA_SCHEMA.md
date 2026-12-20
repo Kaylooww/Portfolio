@@ -57,16 +57,16 @@ this document. Phase 1 encodes it as a zod schema in `src/data/schema.ts`; the T
   "projects": [
     {
       "id": "proj-1",
-      "title": "OmniRead",
-      "category": "Web · Live",
-      "description": "DRM-free ebook bookstore with a persistent cart.",
+      "title": "PinPoint",
+      "category": "ALMA Hackathon",
+      "description": "Ask your documents anything and see exactly where the answer came from.",
       "imageUrl": "",
-      "tags": ["Python 3.12", "Django 6.1", "PostgreSQL", "Supabase", "Render"],
+      "tags": ["React 19", "TypeScript", "Vite", "FastAPI", "MinerU"],
       "liveUrl": "",
-      "repoUrl": "",
+      "repoUrl": "https://github.com/Kaylooww/PinPoint",
       "featured": true,
-      "details": "",
-      "highlights": [],
+      "details": "One plain-language question searches a whole workspace of files…",
+      "highlights": ["Built for the ALMA Future Forge hackathon with a team of four"],
       "links": [{ "id": "lnk-1", "label": "Demo video", "url": "https://…" }]
     }
   ],
@@ -94,9 +94,11 @@ this document. Phase 1 encodes it as a zod schema in `src/data/schema.ts`; the T
 }
 ```
 
-The full default project list (OmniRead, PinPoint, Alloca, Rot (BrainRot), Gulayan, Anysukhi)
-lives in `src/data/defaultData.ts` from Phase 1. **Live/repo URLs are intentionally blank** — the
-Figma shows placeholder link labels; the owner fills real URLs via Edit Mode.
+The full default project list (Alloca, Structura, PinPoint, WhAtEvErTsIs, Rot, A.I.M.S, Memoria)
+lives in `src/data/defaultData.ts`, written from each GitHub repo's README. Structura's repo is
+private, so it shows no GitHub link; add `repoUrl` once the repo is public. Alloca's and Structura's Vercel
+URLs (`alloca-v20`, `structura-gamma-seven`) returned `DEPLOYMENT_NOT_FOUND` on 2026-12-21, so `liveUrl` is blank
+until they're redeployed. Screenshots live in `public/assets/projects/` (≤960 px WebP) and show in the Details view.
 
 ## Section → car mapping
 

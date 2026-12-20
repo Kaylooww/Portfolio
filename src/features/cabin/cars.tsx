@@ -166,8 +166,7 @@ function ProjectDetail({ project: p, n, onClose }: { project: PortfolioData['pro
       >
         <span aria-hidden="true">← </span>All projects
       </button>
-      <div className={`mt-5 grid gap-8 ${showImage ? 'md:grid-cols-[1fr_320px]' : ''}`}>
-        <div>
+      <div className="mt-5">
           <div className="flex items-baseline gap-4 text-mono-label">
             <span className="text-cyan">P/{pad2(n)}</span>
             <span className="text-slate-400">{p.category}</span>
@@ -198,9 +197,10 @@ function ProjectDetail({ project: p, n, onClose }: { project: PortfolioData['pro
               ))}
             </p>
           )}
-        </div>
-        {showImage && <img src={p.imageUrl} alt={`Screenshot of ${p.title}`} loading="lazy" className="w-full rounded-2xl border border-white/10 object-cover" />}
       </div>
+      {showImage && (
+        <img src={p.imageUrl} alt={`Screenshot of ${p.title}`} loading="lazy" className="mt-8 w-full rounded-2xl border border-white/10" />
+      )}
     </article>
   );
 }

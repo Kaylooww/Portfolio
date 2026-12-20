@@ -7,7 +7,7 @@ describe('PortfolioSchema', () => {
   });
 
   it('has the Figma content: 5 sections worth of data', () => {
-    expect(INITIAL_PORTFOLIO_DATA.projects).toHaveLength(6);
+    expect(INITIAL_PORTFOLIO_DATA.projects).toHaveLength(7);
     expect(INITIAL_PORTFOLIO_DATA.skills).toHaveLength(4);
     expect(INITIAL_PORTFOLIO_DATA.certifications).toHaveLength(2);
   });
@@ -21,6 +21,12 @@ describe('PortfolioSchema', () => {
 
   it.each(['', 'https://x.dev', 'http://x.dev', 'mailto:a@b.c', '/assets/profile.webp'])('allows %s', (url) => {
     expect(isSafeUrl(url)).toBe(true);
+  });
+
+  it('only points same-site images at files that exist in public/', () => {
+    const paths = [INITIAL_PORTFOLIO_DATA.profile.avatarUrl, ...INITIAL_PORTFOLIO_DATA.projects.map((p) => p.imageUrl)];
+    const files = Object.keys(import.meta.glob('/public/**/*.{webp,png,jpg,svg}')).map((f) => f.slice('/public'.length));
+    for (const path of paths.filter((u) => u.startsWith('/'))) expect(files, path).toContain(path);
   });
 
   it('loads older projects without details, highlights or links', () => {

@@ -16,6 +16,7 @@ async function expectNoAxeViolations(container: HTMLElement) {
 describe('cars render from data', () => {
   it('shows project links only when a URL is set, opening safely in a new tab', () => {
     const data = structuredClone(INITIAL_PORTFOLIO_DATA);
+    data.projects = data.projects.slice(0, 2).map((p) => ({ ...p, liveUrl: '', repoUrl: '' }));
     data.projects[1]!.repoUrl = 'https://github.com/Kaylooww/pinpoint';
     render(<Cabin car={2} data={data} onNavigate={noop} onExit={noop} />);
     const links = screen.getAllByRole('link');
@@ -26,7 +27,9 @@ describe('cars render from data', () => {
 
   it('expands a project into details with all its links, and Esc or Back returns focus to its card', () => {
     const data = structuredClone(INITIAL_PORTFOLIO_DATA);
-    Object.assign(data.projects[1]!, {
+    Object.assign(data.projects[2]!, {
+      title: 'PinPoint',
+      liveUrl: '',
       repoUrl: 'https://github.com/Kaylooww/pinpoint',
       details: 'Runs fully offline.',
       highlights: ['Cites the source page'],
@@ -43,6 +46,11 @@ describe('cars render from data', () => {
       'https://github.com/Kaylooww/pinpoint',
       'https://example.com/demo',
     ]);
+    // Screenshot sits below the links, full width (owner request).
+    const img = screen.getByRole('img', { name: 'Screenshot of PinPoint' });
+    const lastLink = screen.getAllByRole('link').at(-1)!;
+    expect(lastLink.compareDocumentPosition(img) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(img.parentElement).toBe(img.closest('article')); // not a side column
     const back = screen.getByRole('button', { name: /All projects/ });
     expect(back).toHaveFocus();
     fireEvent.keyDown(back, { key: 'Escape' });

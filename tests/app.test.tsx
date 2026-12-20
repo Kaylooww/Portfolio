@@ -54,7 +54,7 @@ describe('scenes', () => {
     expect(screen.getByRole('heading', { name: /Bachelor of Science/ })).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: /Projects/ }));
-    expect(await screen.findByRole('heading', { name: 'OmniRead' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Alloca' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Projects/ })).toHaveAttribute('aria-current', 'page');
 
     fireEvent.click(screen.getByRole('button', { name: 'Next car' }));
@@ -117,7 +117,7 @@ describe('keyboard, wheel and deep links', () => {
   it('opens straight into a car from #car-03 and keeps the hash in step', async () => {
     window.history.replaceState(null, '', '/#car-03');
     render(<App />);
-    expect(screen.getByRole('heading', { name: 'OmniRead' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Alloca' })).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Next car' }));
     await screen.findByText(/Car 04 \/ 05/);
     expect(window.location.hash).toBe('#car-04');
