@@ -96,9 +96,8 @@ this document. Phase 1 encodes it as a zod schema in `src/data/schema.ts`; the T
 
 The full default project list (Alloca, Structura, PinPoint, WhAtEvErTsIs, Rot, A.I.M.S, Memoria)
 lives in `src/data/defaultData.ts`, written from each GitHub repo's README. Structura's repo is
-private, so it shows no GitHub link; add `repoUrl` once the repo is public. Alloca's and Structura's Vercel
-URLs (`alloca-v20`, `structura-gamma-seven`) returned `DEPLOYMENT_NOT_FOUND` on 2026-12-21, so `liveUrl` is blank
-until they're redeployed. Screenshots live in `public/assets/projects/` (≤960 px WebP) and show in the Details view.
+private, so it shows no GitHub link; add `repoUrl` once the repo is public. Live sites: `alloca-v2.vercel.app` and
+`structura-lukydizy.vercel.app/sign-in` (the repo homepage settings still point at old, deleted deployments). Screenshots live in `public/assets/projects/` (≤960 px WebP) and show in the Details view.
 
 ## Section → car mapping
 
