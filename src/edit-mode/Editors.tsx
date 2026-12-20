@@ -254,7 +254,7 @@ export function SectionEditor({ section, data, onChange }: { section: Section; d
           onChange={set('projects')}
           prefix="proj"
           noun="Project"
-          blank={() => ({ title: '', category: '', description: '', imageUrl: '', tags: [], liveUrl: '', repoUrl: '', featured: false })}
+          blank={() => ({ title: '', category: '', description: '', imageUrl: '', tags: [], liveUrl: '', repoUrl: '', featured: false, details: '', highlights: [], links: [] })}
           title={(p) => p.title}
         >
           {(p, setP) => (
@@ -270,6 +270,17 @@ export function SectionEditor({ section, data, onChange }: { section: Section; d
               <Text label="Live URL" url value={p.liveUrl} onChange={(liveUrl) => setP({ ...p, liveUrl })} />
               <Text label="Repo URL" url value={p.repoUrl} onChange={(repoUrl) => setP({ ...p, repoUrl })} />
               <Check label="Featured" value={p.featured} onChange={(featured) => setP({ ...p, featured })} />
+              <Area label="Details (shown when expanded)" value={p.details} onChange={(details) => setP({ ...p, details })} />
+              <Tags label="Highlights" addLabel="Add highlight" items={p.highlights} onChange={(highlights) => setP({ ...p, highlights })} />
+              <h3 className="pt-2 font-mono text-xs tracking-[0.12em] text-cyan uppercase">Other links</h3>
+              <List items={p.links} onChange={(links) => setP({ ...p, links })} prefix="lnk" noun="Link" blank={() => ({ label: '', url: '' })} title={(l) => l.label}>
+                {(l, setL) => (
+                  <>
+                    <Text label="Label (e.g. Demo video)" value={l.label} onChange={(label) => setL({ ...l, label })} />
+                    <Text label="URL" url value={l.url} onChange={(url) => setL({ ...l, url })} />
+                  </>
+                )}
+              </List>
             </>
           )}
         </List>

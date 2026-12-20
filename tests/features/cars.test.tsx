@@ -24,6 +24,32 @@ describe('cars render from data', () => {
     expect(links[0]).toHaveAttribute('rel', 'noopener noreferrer');
   });
 
+  it('expands a project into details with all its links, and Esc or Back returns focus to its card', () => {
+    const data = structuredClone(INITIAL_PORTFOLIO_DATA);
+    Object.assign(data.projects[1]!, {
+      repoUrl: 'https://github.com/Kaylooww/pinpoint',
+      details: 'Runs fully offline.',
+      highlights: ['Cites the source page'],
+      links: [{ id: 'lnk-1', label: 'Demo video', url: 'https://example.com/demo' }],
+    });
+    const onExit = vi.fn();
+    render(<Cabin car={2} data={data} onNavigate={noop} onExit={onExit} />);
+    const card = screen.getByRole('button', { name: 'Details: PinPoint' });
+    fireEvent.click(card);
+    expect(screen.getByRole('heading', { level: 3, name: 'PinPoint' })).toBeInTheDocument();
+    expect(screen.getByText('Runs fully offline.')).toBeInTheDocument();
+    expect(screen.getByText('Cites the source page')).toBeInTheDocument();
+    expect(screen.getAllByRole('link').map((l) => l.getAttribute('href'))).toEqual([
+      'https://github.com/Kaylooww/pinpoint',
+      'https://example.com/demo',
+    ]);
+    const back = screen.getByRole('button', { name: /All projects/ });
+    expect(back).toHaveFocus();
+    fireEvent.keyDown(back, { key: 'Escape' });
+    expect(onExit).not.toHaveBeenCalled(); // Esc closed the detail, not the train
+    expect(screen.getByRole('button', { name: 'Details: PinPoint' })).toHaveFocus();
+  });
+
   it('sorts certifications newest first and labels them by month and kind', () => {
     render(<Cabin car={3} data={INITIAL_PORTFOLIO_DATA} onNavigate={noop} onExit={noop} />);
     const titles = screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent);

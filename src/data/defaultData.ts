@@ -65,6 +65,9 @@ export const INITIAL_PORTFOLIO_DATA: PortfolioData = {
       liveUrl: '',
       repoUrl: '',
       featured: true,
+      details: '',
+      highlights: [],
+      links: [],
     },
     {
       id: 'proj-2',
@@ -76,6 +79,9 @@ export const INITIAL_PORTFOLIO_DATA: PortfolioData = {
       liveUrl: '',
       repoUrl: '',
       featured: false,
+      details: '',
+      highlights: [],
+      links: [],
     },
     {
       id: 'proj-3',
@@ -87,6 +93,9 @@ export const INITIAL_PORTFOLIO_DATA: PortfolioData = {
       liveUrl: '',
       repoUrl: '',
       featured: false,
+      details: '',
+      highlights: [],
+      links: [],
     },
     {
       id: 'proj-4',
@@ -98,6 +107,9 @@ export const INITIAL_PORTFOLIO_DATA: PortfolioData = {
       liveUrl: '',
       repoUrl: '',
       featured: false,
+      details: '',
+      highlights: [],
+      links: [],
     },
     {
       id: 'proj-5',
@@ -109,6 +121,9 @@ export const INITIAL_PORTFOLIO_DATA: PortfolioData = {
       liveUrl: '',
       repoUrl: '',
       featured: false,
+      details: '',
+      highlights: [],
+      links: [],
     },
     {
       id: 'proj-6',
@@ -120,6 +135,9 @@ export const INITIAL_PORTFOLIO_DATA: PortfolioData = {
       liveUrl: '',
       repoUrl: '',
       featured: false,
+      details: '',
+      highlights: [],
+      links: [],
     },
   ],
   certifications: [

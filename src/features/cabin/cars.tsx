@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ExternalLink } from '../../components/ui/ExternalLink';
 import { GlassCard } from '../../components/ui/GlassCard';
 import { ArrowUpRight, CopyIcon } from '../../components/ui/icons';
@@ -78,9 +78,29 @@ function SkillsCar({ skills }: { skills: PortfolioData['skills'] }) {
 }
 
 function ProjectsCar({ projects }: { projects: PortfolioData['projects'] }) {
+  const [openId, setOpenId] = useState<string | null>(null);
+  const lastOpened = useRef<string | null>(null);
+  const listRef = useRef<HTMLUListElement>(null);
+  const index = projects.findIndex((p) => p.id === openId);
+
+  // Back on the grid: return focus to the card that was opened.
+  useEffect(() => {
+    if (openId === null && lastOpened.current) {
+      listRef.current?.querySelector<HTMLButtonElement>(`[data-project="${lastOpened.current}"]`)?.focus();
+    }
+  }, [openId]);
+
+  const open = (id: string) => {
+    lastOpened.current = id;
+    setOpenId(id);
+  };
+
   return (
     <GlassCard number="03" label="Projects" meta={`Featured · ${pad2(projects.length)} builds`} className="max-w-[1120px]">
-      <ul className="mt-6 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+      {index >= 0 ? (
+        <ProjectDetail project={projects[index]!} n={index + 1} onClose={() => setOpenId(null)} />
+      ) : (
+      <ul ref={listRef} className="mt-6 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
         {projects.map((p, i) => (
           <li
             key={p.id}
@@ -95,16 +115,93 @@ function ProjectsCar({ projects }: { projects: PortfolioData['projects'] }) {
             <h3 className="mt-3 font-display text-xl font-medium text-white">{p.title}</h3>
             <p className="mt-2 text-[13px] leading-5 text-slate-400">{p.description}</p>
             <TagList items={p.tags} className="mt-3" />
-            {(p.liveUrl || p.repoUrl) && (
-              <p className="mt-auto flex gap-4 pt-5">
-                {p.liveUrl && <ExternalLink href={p.liveUrl}>Live</ExternalLink>}
-                {p.repoUrl && <ExternalLink href={p.repoUrl}>Repo</ExternalLink>}
-              </p>
-            )}
+            <p className="mt-auto flex flex-wrap items-center gap-x-4 gap-y-2 pt-5">
+              <button
+                type="button"
+                data-project={p.id}
+                onClick={() => open(p.id)}
+                aria-label={`Details: ${p.title}`}
+                className="min-h-6 rounded font-mono text-xs tracking-[0.12em] text-white uppercase hover:text-cyan focus-visible:outline-2 focus-visible:outline-cyan"
+              >
+                Details <span aria-hidden="true">→</span>
+              </button>
+              {p.liveUrl && <ExternalLink href={p.liveUrl}>Live</ExternalLink>}
+              {p.repoUrl && <ExternalLink href={p.repoUrl}>GitHub</ExternalLink>}
+            </p>
           </li>
         ))}
       </ul>
+      )}
     </GlassCard>
+  );
+}
+
+function ProjectDetail({ project: p, n, onClose }: { project: PortfolioData['projects'][number]; n: number; onClose: () => void }) {
+  const back = useRef<HTMLButtonElement>(null);
+  useEffect(() => back.current?.focus(), []);
+  const links = [
+    ...(p.liveUrl ? [{ id: 'live', label: 'Live site', url: p.liveUrl }] : []),
+    ...(p.repoUrl ? [{ id: 'repo', label: 'GitHub repo', url: p.repoUrl }] : []),
+    ...p.links,
+  ];
+  const showImage = p.imageUrl && !p.imageUrl.startsWith('mailto:');
+
+  return (
+    <article
+      className="mt-6"
+      aria-labelledby={`${p.id}-title`}
+      onKeyDown={(e) => {
+        // Esc closes the detail first; without this it would step off the train (Cabin).
+        if (e.key === 'Escape') {
+          e.stopPropagation();
+          onClose();
+        }
+      }}
+    >
+      <button
+        ref={back}
+        type="button"
+        onClick={onClose}
+        className="min-h-6 rounded font-mono text-xs tracking-[0.12em] text-cyan uppercase hover:text-white focus-visible:outline-2 focus-visible:outline-cyan"
+      >
+        <span aria-hidden="true">← </span>All projects
+      </button>
+      <div className={`mt-5 grid gap-8 ${showImage ? 'md:grid-cols-[1fr_320px]' : ''}`}>
+        <div>
+          <div className="flex items-baseline gap-4 text-mono-label">
+            <span className="text-cyan">P/{pad2(n)}</span>
+            <span className="text-slate-400">{p.category}</span>
+          </div>
+          <h3 id={`${p.id}-title`} className="mt-3 font-display text-[30px] leading-9 font-bold tracking-[-0.01em] text-white">
+            {p.title}
+          </h3>
+          <p className="mt-4 text-lg text-slate-300">{p.description}</p>
+          {p.details && <p className="mt-4 leading-7 whitespace-pre-line text-slate-400">{p.details}</p>}
+          {p.highlights.length > 0 && (
+            <>
+              <p className="mt-6 text-mono-caption text-slate-400">Highlights</p>
+              <ul className="mt-3 list-disc space-y-1.5 pl-5 text-slate-300 marker:text-cyan">
+                {p.highlights.map((h) => (
+                  <li key={h}>{h}</li>
+                ))}
+              </ul>
+            </>
+          )}
+          <p className="mt-6 text-mono-caption text-slate-400">Built with</p>
+          <TagList items={p.tags} className="mt-3" />
+          {links.length > 0 && (
+            <p className="mt-6 flex flex-wrap gap-x-6 gap-y-3">
+              {links.map((l) => (
+                <ExternalLink key={l.id} href={l.url}>
+                  {l.label}
+                </ExternalLink>
+              ))}
+            </p>
+          )}
+        </div>
+        {showImage && <img src={p.imageUrl} alt={`Screenshot of ${p.title}`} loading="lazy" className="w-full rounded-2xl border border-white/10 object-cover" />}
+      </div>
+    </article>
   );
 }
 

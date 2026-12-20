@@ -64,7 +64,10 @@ this document. Phase 1 encodes it as a zod schema in `src/data/schema.ts`; the T
       "tags": ["Python 3.12", "Django 6.1", "PostgreSQL", "Supabase", "Render"],
       "liveUrl": "",
       "repoUrl": "",
-      "featured": true
+      "featured": true,
+      "details": "",
+      "highlights": [],
+      "links": [{ "id": "lnk-1", "label": "Demo video", "url": "https://…" }]
     }
   ],
   "certifications": [
@@ -101,7 +104,7 @@ Figma shows placeholder link labels; the owner fills real URLs via Edit Mode.
 |---|---|---|
 | `education` | 01 | coursework → tag pills |
 | `skills` | 02 | category → pill group |
-| `projects` | 03 | 3-column grid; `featured` gets the cyan highlight border; `category` is the card's corner label; Live/Repo links render only when the URL is set |
+| `projects` | 03 | 3-column grid; `featured` gets the cyan highlight border; `category` is the card's corner label; Live/GitHub links render only when the URL is set; **Details →** opens an in-card view with `details`, `highlights`, tags and every link (`liveUrl`, `repoUrl`, then `links`). The three detail fields default to empty, so older data still loads |
 | `certifications` | 04 | timeline, sorted by `date` desc (undated last); `kind` ∈ award · hackathon · certification · coursework drives the dot colour (emerald for award/hackathon) |
 | `profile.socials` + `profile.location` | 05 | quick-copy tiles |
 | `experience` | (spec only) | rendered under Car 04 if non-empty; no Figma frame yet |

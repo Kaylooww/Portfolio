@@ -23,6 +23,19 @@ describe('PortfolioSchema', () => {
     expect(isSafeUrl(url)).toBe(true);
   });
 
+  it('loads older projects without details, highlights or links', () => {
+    const old = structuredClone(INITIAL_PORTFOLIO_DATA) as Record<string, unknown> & typeof INITIAL_PORTFOLIO_DATA;
+    old.projects = old.projects.map(({ details: _d, highlights: _h, links: _l, ...p }) => p) as never;
+    const result = PortfolioSchema.safeParse(old);
+    expect(result.success && result.data.projects[0]).toMatchObject({ details: '', highlights: [], links: [] });
+  });
+
+  it('rejects an unsafe extra project link', () => {
+    const bad = structuredClone(INITIAL_PORTFOLIO_DATA);
+    bad.projects[0]!.links = [{ id: 'lnk-1', label: 'Demo', url: 'javascript:alert(1)' }];
+    expect(PortfolioSchema.safeParse(bad).success).toBe(false);
+  });
+
   it('defaults a missing experience list to []', () => {
     const { experience: _omit, ...rest } = INITIAL_PORTFOLIO_DATA;
     const result = PortfolioSchema.parse(rest);

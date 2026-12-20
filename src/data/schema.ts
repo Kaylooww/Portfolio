@@ -52,6 +52,10 @@ export const PortfolioSchema = z.object({
       liveUrl: safeUrl,
       repoUrl: safeUrl,
       featured: z.boolean(),
+      // Expanded view (older data without these still loads).
+      details: text.default(''),
+      highlights: tags.default([]),
+      links: z.array(z.object({ id, label: text.min(1), url: safeUrl.refine((u) => u !== '', 'Link needs a URL') })).default([]),
     }),
   ),
   certifications: z.array(
