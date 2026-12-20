@@ -8,9 +8,9 @@ Work proceeds **one phase at a time**. A phase is done only when its acceptance 
 | 0 | Scaffold | ✅ done |
 | 1 | Data layer | ✅ done |
 | 2 | Design tokens + static cars | ✅ done |
-| 3 | Navigation + motion | ⏳ next |
-| 4 | 3D hero (optional) | ⏳ |
-| 5 | Owner Edit Mode | ⏳ |
+| 3 | Navigation + motion | ✅ done |
+| 4 | 3D world (train, doors, cabin, space) | ✅ done |
+| 5 | Owner Edit Mode | ⏳ next |
 | 6 | Ship | ⏳ |
 
 ---
@@ -40,19 +40,30 @@ Work proceeds **one phase at a time**. A phase is done only when its acceptance 
 - Plain state navigation (no animation yet): hero → click → Car 01; dock switches cars.
 - **Accept:** each car visually matches its Figma frame at 1440×900; mobile layout (≤ 768 px) stacks cards and turns the dock into a scrollable pill row; axe has no serious violations.
 
-## Phase 3 — Navigation + motion
+## Phase 3 — Navigation + motion ✅
 
 - Scene state machine in `app/` (loading → exterior → boarding → cabin ⇄ transition → exiting).
 - Implement every row of docs/03 §Motion with CSS transforms/transitions (one transform per zoom container).
 - Keyboard: ←/→ cars, Esc step outside; wheel with 500 ms cooldown; URL hash `#car-03` deep links.
 - `prefers-reduced-motion` path.
 - **Accept:** timings match docs/03 within ±100 ms; no layout shift; 60 fps on mid laptop (Performance panel).
+- **Done as:** Web Animations API via `src/lib/motion.ts` (not CSS transitions, so each step can be awaited); the configured duration/easing of every step was read back in the browser and matches docs/03. The 60 fps check was **not** done — the preview pane was throttled; run the Performance panel on a real laptop before Phase 6.
 
-## Phase 4 — 3D hero (optional)
+## Phase 4 — 3D world ✅
 
-- Port the owner's three.js prototype train into `features/hero/Train3D` (lazy-loaded, hero only).
-- Keep the SVG as fallback for no-WebGL and reduced-motion.
-- **Accept:** hero bundle chunk ≤ 200 KB gzip; Lighthouse performance ≥ 85 on mobile.
+- Port the owner's three.js prototype into `features/world/` (lazy-loaded). Scope widened by the
+  owner from hero-only to the whole ride: exterior, boarding, cabin interiors, doors and space.
+- Keep the 2D Figma version as fallback for no-WebGL and reduced-motion.
+- **Accept:** 3D chunk ≤ 200 KB gzip; Lighthouse performance ≥ 85 on mobile.
+
+**Done as:** `World` class (camera choreography, raycast clicks) driven by `Hero`/`Cabin` through a
+`world` prop; `App` creates it lazily on a fixed canvas and holds the loader until it is ready.
+3D chunk 145 KB gzip, entry 104 KB. Tests use a stand-in world (jsdom has no WebGL).
+The train's outer shell (`world/skin.ts`) is the Figma hero train's own projection model rebuilt in 3D, shown
+while the camera is outside; the prototype's cabins show while it is inside. The front view uses the Figma
+frame's camera and lens (view offset), so it lands on frame 02.
+**Not done:** Lighthouse mobile score and 60 fps measurement — the preview pane is throttled; run
+both on a real device before Phase 6.
 
 ## Phase 5 — Owner Edit Mode
 

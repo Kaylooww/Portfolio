@@ -33,9 +33,15 @@ tokens with `use_figma`, export the train SVG for `public/assets/`.
 - Project Live/Repo labels in frame 06 are placeholders — real URLs come from `portfolio.json`; with blank URLs no link is shown.
 - Exported art in `public/assets/`: `train.svg` (node `28:4413`), `cabin.svg` (`5:17`), `door.svg` (`5:404`, closed). The Figma canvas background rect was stripped; clip-path rects must stay.
 - Card header meta is computed from data: Education shows `COURSEWORK · 07` (Figma: `CIT-U · 3RD YEAR`), Skills shows the real tool count (20; Figma says 21).
-- Hero location shows `profile.location` (no `UTC+8`); the right footer caption reads "Click the train to board" until Phase 3 adds scroll.
+- Hero location shows `profile.location` (no `UTC+8`); the right footer caption reads "Scroll ↓ or click the train".
 - Certification eyebrows are `<month year> · <kind>`, so the Cisco card reads `COURSEWORK` (Figma: `IT227G · COURSEWORK`).
 - Small grey labels on the dark cards use slate-400 instead of Figma's slate-500, which fails WCAG AA contrast (4.0:1) on the glass fill.
 - The audio toggle in the cabin HUD is omitted until the site has audio (a button that does nothing fails a11y).
-- The Figma train is a flat projected vector; Phase 4 may replace it with three.js.
-- Figma Smart Animate approximates the camera; code uses real CSS transforms (docs/03 §Motion).
+- With WebGL on, the whole ride is the three.js world (Phase 4). The train's outer shell is Figma's: `world/skin.ts` rebuilds the projection model that drew frame 02 (same section, nose, canopy, headlights, stripes, windows, KC door at the back of car 01) and the front view uses the frame's camera and lens. Per the owner, the bulkhead doors, cabin interiors and space follow the three.js prototype. The flat Figma art is the fallback for no-WebGL and reduced motion.
+- 3D shell vs. frame 02 (owner request): restyled after the owner's concept photo — clear-coated silver body; windshield, stripes, windows and skirt are lit glossy materials sharing one studio reflection, short rounded nose under a large wraparound windshield, light strips below it, blue sweep stripe, one tinted window band per car, dark skirt, roof pods on cars 02 and 04. No ink outline; cars are joined by slim silver connectors; no background grid behind the 3D train.
+- Figma Smart Animate approximates the camera; code uses real transforms through the Web Animations API (docs/03 §Motion).
+- Car → car dissolve is split 225 ms out + 225 ms in around the car swap (Figma: one 0.45 s dissolve). The doors-open frame (04) is a state of the current car, not a separate screen.
+- The bulkhead doors cross-fade from `door.svg` to `door-open.svg` (300 ms) instead of sliding; the cabin art has no separate leaves to slide.
+- Boarding fades the hero text out over 400 ms; frame 02c shows no text but Figma has no timing for it.
+- The loader also waits for the self-hosted fonts, so on a slow connection it can hold past 1.4 s.
+- Exported `door-open.svg` (node `5:858`, open bulkhead door) — the canvas rects were stripped as for the other assets.

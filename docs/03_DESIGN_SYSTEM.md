@@ -81,3 +81,23 @@ Radii: card 24, pill 999. Spacing scale: 8 / 16 / 24 / 32.
 
 Zoom rule learned in Figma: a zoom must be **one transform on one container** (CSS
 `transform: scale()` on the train/cabin wrapper), never per-element tweens, or layers drift.
+
+Implemented in `features/loader/Loader.tsx`, `features/hero/Hero.tsx` (intro, float, boarding, step-outside pull-back)
+and `features/cabin/Cabin.tsx` (arrival, car → car). Helpers in `lib/motion.ts`; float/pulse keyframes in `styles/index.css`.
+The zoom containers are the hero stage (origin = boarding door, 62.92% 55.44%) and the cabin backdrop.
+
+### 3D world (Phase 4, default when WebGL is on and motion is allowed)
+
+The train's outer shell follows Figma (frame 02's projection model, rebuilt in `world/skin.ts`); the doors,
+cabin interiors and space follow the owner's three.js prototype.
+`features/world/World.ts` owns the camera; the DOM UI (cards, dock, HUD) stays in React on top.
+
+| Moment | 3D spec |
+|---|---|
+| Intro | KC emblem flies 0.9 s (ease-in-out cubic) onto the matching KC badge on the boarding door and stays; the loader page dissolves 0.6 s (ease-out) into the door close-up; camera sweeps 1.45 s to the front three-quarter view; hero text fades in (ease-out) over the second half of the sweep |
+| Boarding | boarding door slides open; camera curves in through the doorway, then turns aft down the aisle into Car 01, 2.35 s |
+| Car → car | card collapses; bulkhead doors slide open (seam turns emerald), camera glides down the aisle, 2.1 s; content swaps at 1.72 s |
+| Step outside | UI fades 0.3 s; camera backs up the aisle to the doorway, out through the boarding door, and settles on the **front** view, 1.9 s + 0.3 s per car |
+| Hero framing | frame 02's camera plus its lens (focal 1299 px at 1440×900, look point at 972, 464) via a view offset; portrait puts the look point at 72% height |
+
+Camera moves run on real elapsed time so they stay in step with the DOM; scenery steps are capped.

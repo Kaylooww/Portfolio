@@ -1,0 +1,84 @@
+<svg width="276" height="537" viewBox="0 0 276 537" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="04&#194;&#183;2 &#226;&#128;&#148; Transition &#226;&#134;&#146; Car 02 (doors open)">
+<g id="Bulkhead Door">
+<g clip-path="url(#clip0_0_1)">
+<path d="M0 23.2C0 10.387 10.387 0 23.2 0H252.3C265.113 0 275.5 10.387 275.5 23.2V536.5H0V23.2Z" fill="#0B1224"/>
+<g id="Corridor">
+<rect x="8.7002" y="8.7" width="258.1" height="519.1" fill="#03120E"/>
+<rect x="8.7002" y="8.7" width="258.1" height="519.1" fill="url(#paint0_radial_0_1)"/>
+</g>
+<rect id="Corridor Ring" x="30.0875" y="59.0875" width="215.325" height="432.825" rx="10.5125" stroke-width="2.175" stroke="#34D399" stroke-opacity="0.35"/>
+<rect id="Corridor Ring_2" x="57.6373" y="112.737" width="160.225" height="325.525" rx="10.5125" stroke-width="2.175" stroke="#34D399" stroke-opacity="0.45"/>
+<rect id="Corridor Ring_3" x="80.8375" y="159.138" width="113.825" height="232.725" rx="10.5125" stroke-width="2.175" stroke="#34D399" stroke-opacity="0.55"/>
+<rect id="Corridor Ring_4" x="99.6876" y="196.837" width="76.125" height="157.325" rx="10.5125" stroke-width="2.175" stroke="#34D399" stroke-opacity="0.7"/>
+<g id="Far Light" filter="url(#filter0_dd_0_1)">
+<rect x="123.25" y="232" width="29" height="87" rx="8.7" fill="white" fill-opacity="0.95"/>
+</g>
+<rect id="Leaf L (retracted)" x="8.7002" y="8.7" width="11.6" height="519.1" fill="#1B2540"/>
+<rect id="Leaf R (retracted)" x="255.2" y="8.7" width="11.6" height="519.1" fill="#1B2540"/>
+<g id="LED Strip" filter="url(#filter1_dd_0_1)">
+<rect x="21.75" y="20.3" width="4.35" height="495.9" rx="2.175" fill="#34D399"/>
+</g>
+<g id="LED Strip_2" filter="url(#filter2_dd_0_1)">
+<rect x="249.4" y="20.3" width="4.35" height="495.9" rx="2.175" fill="#34D399"/>
+</g>
+</g>
+<path d="M23.2002 4.34961H252.3C262.71 4.34961 271.15 12.7896 271.15 23.2002V532.15H4.34961V23.2002C4.34961 12.7896 12.7896 4.34961 23.2002 4.34961Z" stroke="#26314F" stroke-width="8.7"/>
+</g>
+</g>
+<defs>
+<filter id="filter0_dd_0_1" x="68.15" y="176.9" width="139.2" height="197.2" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feOffset/>
+<feGaussianBlur stdDeviation="7.25"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.203922 0 0 0 0 0.827451 0 0 0 0 0.6 0 0 0 0.9 0"/>
+<feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_0_1"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feMorphology radius="2.9" operator="dilate" in="SourceAlpha" result="effect2_dropShadow_0_1"/>
+<feOffset/>
+<feGaussianBlur stdDeviation="26.1"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.203922 0 0 0 0 0.827451 0 0 0 0 0.6 0 0 0 0.45 0"/>
+<feBlend mode="normal" in2="effect1_dropShadow_0_1" result="effect2_dropShadow_0_1"/>
+<feBlend mode="normal" in="SourceGraphic" in2="effect2_dropShadow_0_1" result="shape"/>
+</filter>
+<filter id="filter1_dd_0_1" x="-33.35" y="-34.8" width="114.55" height="606.1" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feOffset/>
+<feGaussianBlur stdDeviation="7.25"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.203922 0 0 0 0 0.827451 0 0 0 0 0.6 0 0 0 0.9 0"/>
+<feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_0_1"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feMorphology radius="2.9" operator="dilate" in="SourceAlpha" result="effect2_dropShadow_0_1"/>
+<feOffset/>
+<feGaussianBlur stdDeviation="26.1"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.203922 0 0 0 0 0.827451 0 0 0 0 0.6 0 0 0 0.45 0"/>
+<feBlend mode="normal" in2="effect1_dropShadow_0_1" result="effect2_dropShadow_0_1"/>
+<feBlend mode="normal" in="SourceGraphic" in2="effect2_dropShadow_0_1" result="shape"/>
+</filter>
+<filter id="filter2_dd_0_1" x="194.3" y="-34.8" width="114.55" height="606.1" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feOffset/>
+<feGaussianBlur stdDeviation="7.25"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.203922 0 0 0 0 0.827451 0 0 0 0 0.6 0 0 0 0.9 0"/>
+<feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_0_1"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feMorphology radius="2.9" operator="dilate" in="SourceAlpha" result="effect2_dropShadow_0_1"/>
+<feOffset/>
+<feGaussianBlur stdDeviation="26.1"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.203922 0 0 0 0 0.827451 0 0 0 0 0.6 0 0 0 0.45 0"/>
+<feBlend mode="normal" in2="effect1_dropShadow_0_1" result="effect2_dropShadow_0_1"/>
+<feBlend mode="normal" in="SourceGraphic" in2="effect2_dropShadow_0_1" result="shape"/>
+</filter>
+<radialGradient id="paint0_radial_0_1" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(137.75 268.25) scale(129.05 259.55)">
+<stop stop-color="#34D399" stop-opacity="0.75"/>
+<stop offset="0.55" stop-color="#0E3B2E" stop-opacity="0.5"/>
+<stop offset="1" stop-color="#03120E" stop-opacity="0"/>
+</radialGradient>
+<clipPath id="clip0_0_1">
+<path d="M0 23.2C0 10.387 10.387 0 23.2 0H252.3C265.113 0 275.5 10.387 275.5 23.2V536.5H0V23.2Z" fill="white"/>
+</clipPath>
+</defs>
+</svg>

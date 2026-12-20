@@ -28,8 +28,8 @@ Two hard constraints shape everything:
 | Vite + React + TS + Tailwind scaffold, tokens, docs, skills | ✅ present | 0 |
 | Schema + validation + default data + storageService (37 tests) | ✅ present | 1 |
 | Static hero + five cabin cars rendered from data, dock navigation, axe-clean (48 tests) | ✅ present | 2 |
-| Loader → board → door-transition choreography | ⏳ not yet | 3 |
-| three.js 3D hero train | ⏳ not yet (optional) | 4 |
+| Loader, KC emblem intro, hover float, boarding zoom, door transitions, step outside; ←/→/Esc, wheel, `#car-0N` deep links, reduced-motion path (54 tests) | ✅ present | 3 |
+| three.js world (lazy chunk): Figma Shinkansen shell in 3D with the frame's camera and lens, KC docks on the door badge then sweeps to the front, boarding through the door, sliding bulkhead doors + aisle glide between cars, step outside back to the front view, live space; 2D Figma path kept for no-WebGL / reduced motion (59 tests) | ✅ present | 4 |
 | Owner Edit Mode (auth, toolbar, inline editors, publish) | ⏳ not yet | 5 |
 | A11y/perf/SEO pass, CSP headers, Vercel deploy | ⏳ not yet | 6 |
 

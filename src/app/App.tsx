@@ -1,13 +1,93 @@
-import { useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Cabin } from '../features/cabin/Cabin';
-import { Hero } from '../features/hero/Hero';
+import { CARS } from '../features/cabin/cars';
+import { Hero, type HeroEntry } from '../features/hero/Hero';
+import { Loader } from '../features/loader/Loader';
+import type { World } from '../features/world/World';
+import { pad2 } from '../lib/format';
+import { reducedMotion } from '../lib/motion';
 import { useStoredPortfolio } from '../storage/useStoredPortfolio';
 
-/** Scene state: outside the train (null) or inside car 0–4. Phase 3 adds the loader and transitions. */
+type View = { scene: 'loading' } | { scene: 'hero'; entry: HeroEntry } | { scene: 'cabin'; car: number };
+
+/** "#car-03" → 2; anything else → null. */
+export function carFromHash(hash: string): number | null {
+  const match = /^#car-0([1-9])$/.exec(hash);
+  const car = match ? Number(match[1]) - 1 : -1;
+  return car >= 0 && car < CARS.length ? car : null;
+}
+
+/** The 3D world needs WebGL and is skipped for reduced motion; otherwise the 2D Figma scenes play. */
+const canUse3D = () => typeof WebGLRenderingContext !== 'undefined' && !reducedMotion();
+
+const initialView = (three: boolean): View => {
+  const car = carFromHash(window.location.hash);
+  if (car === null || three) return { scene: 'loading' }; // 3D deep links wait for the world, then cut into the car
+  return { scene: 'cabin', car }; // 2D deep links skip the loader
+};
+
+/** Scene state machine: loading → hero (intro) → cabin ⇄ cars → hero (exit). Transitions live in Hero and Cabin. */
 export default function App() {
   const { data } = useStoredPortfolio();
-  const [car, setCar] = useState<number | null>(null);
+  const [three, setThree] = useState(canUse3D);
+  const [view, setView] = useState<View>(() => initialView(three));
+  const [loaderDone, setLoaderDone] = useState(false);
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const [world, setWorld] = useState<World | null>(null);
 
-  if (car === null) return <Hero profile={data.profile} onBoard={() => setCar(0)} />;
-  return <Cabin car={car} data={data} onNavigate={setCar} onExit={() => setCar(null)} />;
+  // three.js lives in its own lazy chunk; if it can't start (no WebGL context), fall back to 2D.
+  useEffect(() => {
+    if (!three) return;
+    let live = true;
+    let created: World | undefined;
+    import('../features/world/World')
+      .then(({ World }) => {
+        if (!live || !canvas.current) return;
+        created = new World(canvas.current, CARS.map((c) => c.label));
+        setWorld(created);
+      })
+      .catch(() => live && setThree(false));
+    return () => {
+      live = false;
+      created?.dispose();
+      setWorld(null);
+    };
+  }, [three]);
+
+  // Leave the loader once its ring has filled and (in 3D) the world is drawing behind it.
+  useEffect(() => {
+    if (view.scene !== 'loading' || !loaderDone || (three && !world)) return;
+    const car = carFromHash(window.location.hash);
+    setView(car === null ? { scene: 'hero', entry: 'intro' } : { scene: 'cabin', car });
+  }, [view.scene, loaderDone, three, world]);
+
+  // Keep the address bar in step (replaceState: car hops shouldn't flood the back button) and follow manual edits.
+  useEffect(() => {
+    const { pathname, search } = window.location;
+    if (view.scene === 'cabin') window.history.replaceState(null, '', `#car-${pad2(view.car + 1)}`);
+    else if (view.scene === 'hero' && window.location.hash) window.history.replaceState(null, '', pathname + search);
+  }, [view]);
+  useEffect(() => {
+    const onHash = () => {
+      const car = carFromHash(window.location.hash);
+      if (car !== null) setView({ scene: 'cabin', car });
+    };
+    window.addEventListener('hashchange', onHash);
+    return () => window.removeEventListener('hashchange', onHash);
+  }, []);
+
+  const loaded = useCallback(() => setLoaderDone(true), []);
+  const navigate = useCallback((car: number) => setView({ scene: 'cabin', car }), []);
+  const exit = useCallback(() => setView({ scene: 'hero', entry: 'exit' }), []);
+
+  return (
+    <>
+      {three && <canvas ref={canvas} aria-hidden="true" className="fixed inset-0 block size-full" />}
+      {view.scene === 'loading' && <Loader onDone={loaded} />}
+      {view.scene === 'hero' && (
+        <Hero profile={data.profile} entry={view.entry} world={world} onBoard={() => setView({ scene: 'cabin', car: 0 })} />
+      )}
+      {view.scene === 'cabin' && <Cabin car={view.car} data={data} world={world} onNavigate={navigate} onExit={exit} />}
+    </>
+  );
 }

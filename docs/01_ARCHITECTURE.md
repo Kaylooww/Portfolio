@@ -13,7 +13,8 @@ src/
   storage/              storageService.ts — the ONLY module that talks to GitHub / localStorage / files
   features/
     loader/             Monogram loading screen (Figma 01, 02a)
-    hero/               White exterior hero + train (Figma 02, 02b); 3D variant in Phase 4
+    hero/               White exterior hero + train (Figma 02, 02b); 2D fallback when no 3D
+    world/              three.js world: Figma train shell (skin.ts), cabins, doors, space, camera (Phase 4)
     cabin/              Cabin shell, glass card, per-car content renderers (Figma 03, 05–08)
     dock/               Car dock (tabs 01–05, prev/next) + HUD badge / Step Outside / audio
   edit-mode/            Owner Edit Mode — lazy-loaded chunk, never in the public bundle path

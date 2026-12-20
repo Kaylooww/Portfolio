@@ -1,13 +1,23 @@
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { ARCH_GRID } from '../../components/ui/archGrid';
 import type { PortfolioData } from '../../data/schema';
+import { pageScrolls, play, reducedMotion, stopAnimations } from '../../lib/motion';
+import { EMBLEM_ANCHOR, KcEmblem } from '../loader/KcEmblem';
+import type { World } from '../world/World';
 
-type Props = { profile: PortfolioData['profile']; onBoard: () => void };
+/** How the hero is entered: from the loader, from stepping outside a car, or plainly (tests, reduced motion). */
+export type HeroEntry = 'intro' | 'exit' | 'none';
 
-// Figma "Architectural Grid": 1px mist lines at 45% every 80px.
-const GRID = {
-  backgroundImage:
-    'linear-gradient(to right, rgb(226 232 240 / .45) 1px, transparent 1px), linear-gradient(to bottom, rgb(226 232 240 / .45) 1px, transparent 1px)',
-  backgroundSize: '80px 80px',
-};
+/** `world`: the 3D scene when WebGL is on; without it the hero plays the 2D Figma version. */
+type Props = { profile: PortfolioData['profile']; onBoard: () => void; entry?: HeroEntry; world?: World | null };
+
+const KC_FLIGHT_MS = 900;
+const SWEEP_MS = 1450;
+const COVER_MS = 600; // the loader's white page dissolves into the scene instead of cutting
+const easeInOutCubic = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+
+// Boarding door centre in the 1440×900 Figma frame: (906, 499). Every zoom scales the stage around it.
+const DOOR = { left: '62.92%', top: '55.44%' };
 
 function BoardButton({ onBoard, className }: { onBoard: () => void; className: string }) {
   return (
@@ -25,19 +35,133 @@ function BoardButton({ onBoard, className }: { onBoard: () => void; className: s
   );
 }
 
-/** White exterior hero (Figma frame 02). */
-export function Hero({ profile, onBoard }: Props) {
+/** White exterior hero (Figma frames 02, 02a intro, 02b float, 02c boarding, 02d exiting). */
+export function Hero({ profile, onBoard, entry = 'none', world = null }: Props) {
+  const [reduced] = useState(reducedMotion);
+  const root = useRef<HTMLDivElement>(null);
+  const stage = useRef<HTMLDivElement>(null);
+  const marker = useRef<HTMLSpanElement>(null);
+  const doorway = useRef<SVGPolygonElement>(null);
+  const veil = useRef<HTMLDivElement>(null);
+  const kc = useRef<HTMLDivElement>(null);
+  const cover = useRef<HTMLDivElement>(null);
+  const busy = useRef(false);
+
+  useLayoutEffect(() => {
+    if (entry === 'none') return;
+    const fades = [...(root.current?.querySelectorAll('[data-fade]') ?? [])];
+    const reveal = (delay: number, duration: number) =>
+      fades.forEach((el) => void play(el, [{ opacity: 0 }, { opacity: 1 }], { delay, duration, easing: 'ease-out' }));
+    if (entry === 'intro') void play(cover.current, [{ opacity: 1 }, { opacity: 0 }], { duration: reduced ? 150 : COVER_MS, easing: 'ease-out' });
+
+    if (world) {
+      // 3D: the loader's logo flies onto the KC badge of the boarding door (tracked every frame, the train
+      // floats), docks there, then the camera sweeps round the nose to the front view while the text fades in.
+      const el = kc.current;
+      let raf = 0;
+      if (entry === 'intro' && el) {
+        const from = el.getBoundingClientRect();
+        const cx = from.left + from.width / 2;
+        const cy = from.top + from.height / 2;
+        const t0 = performance.now();
+        let docked = false;
+        const step = (now: number) => {
+          const p = Math.min((now - t0) / KC_FLIGHT_MS, 1);
+          const k = easeInOutCubic(p);
+          const b = world.badgeScreen();
+          el.style.transform = `translate(${(b.x - cx) * k}px, ${(b.y - cy) * k}px) scale(${1 + (b.size / from.width - 1) * k})`;
+          el.style.opacity = p < 0.8 ? '1' : String(1 - (p - 0.8) / 0.2);
+          if (p >= 0.8 && !docked) {
+            docked = true;
+            world.showBadge();
+          }
+          if (p < 1) raf = requestAnimationFrame(step);
+          else void world.sweepToFront();
+        };
+        raf = requestAnimationFrame(step);
+        // Text arrives once the camera has left the door close-up, so it never sits over the door.
+        reveal(KC_FLIGHT_MS + SWEEP_MS * 0.45, SWEEP_MS * 0.55);
+      } else if (entry === 'exit') reveal(0, 400);
+      return () => {
+        cancelAnimationFrame(raf);
+        if (el) el.style.transform = el.style.opacity = '';
+        stopAnimations([cover.current, ...fades]);
+      };
+    }
+
+    if (reduced) {
+      if (entry === 'exit') void play(veil.current, [{ opacity: 1 }, { opacity: 0 }], { duration: 150 });
+      else reveal(0, 150);
+    } else if (entry === 'intro' && kc.current && marker.current) {
+      // 02a: the loader's emblem flies onto the boarding door, then the camera pulls back from the door.
+      const from = kc.current.getBoundingClientRect();
+      const to = marker.current.getBoundingClientRect();
+      const dx = to.left - (from.left + from.width / 2);
+      const dy = to.top - (from.top + from.height / 2);
+      void play(
+        kc.current,
+        [{ transform: 'none', opacity: 1 }, { opacity: 1, offset: 0.78 }, { transform: `translate(${dx}px, ${dy}px) scale(.25)`, opacity: 0 }],
+        { duration: 1000, easing: 'ease-in-out' },
+      );
+      void play(stage.current, [{ transform: 'scale(2.4)' }, { transform: 'scale(1)' }], { delay: 1000, duration: 1300, easing: 'ease-in-out' });
+      reveal(1000, 1300);
+    } else if (entry === 'exit') {
+      // 02d: dissolve out of the cabin onto the open door, then pull back to the full train.
+      void play(veil.current, [{ opacity: 1 }, { opacity: 0 }], { duration: 500 });
+      void play(doorway.current, [{ opacity: 1 }, { opacity: 0 }], { delay: 500, duration: 700 });
+      void play(stage.current, [{ transform: 'scale(4.2)' }, { transform: 'scale(1)' }], { delay: 500, duration: 1200, easing: 'ease-out' });
+      reveal(500, 1200);
+    }
+    return () => stopAnimations([stage.current, veil.current, doorway.current, kc.current, cover.current, ...fades]);
+  }, [entry, reduced, world]);
+
+  // 02c: zoom through the opening door into the dark, then hand over to the cabin.
+  const board = useCallback(async () => {
+    if (busy.current) return;
+    busy.current = true;
+    const fadeOut = () => [...(root.current?.querySelectorAll('[data-fade]') ?? [])].map((el) => play(el, [{ opacity: 1 }, { opacity: 0 }], { duration: 400 }));
+    if (world) {
+      // 3D: the camera curves through the opening boarding door into Car 01 (white studio → deep space).
+      await Promise.all([world.board(), ...fadeOut()]);
+    } else if (reduced) {
+      await play(veil.current, [{ opacity: 0 }, { opacity: 1 }], { duration: 150 });
+    } else {
+      await Promise.all([
+        play(stage.current, [{ transform: 'scale(1)' }, { transform: 'scale(4.2)' }], { duration: 1100, easing: 'ease-in' }),
+        play(doorway.current, [{ opacity: 0 }, { opacity: 1 }], { delay: 200, duration: 500 }),
+        play(veil.current, [{ opacity: 0 }, { opacity: 0.45 }], { duration: 1100, easing: 'ease-in' }),
+        ...fadeOut(),
+      ]);
+      await play(veil.current, [{ opacity: 0.45 }, { opacity: 1 }], { duration: 300 });
+    }
+    onBoard();
+  }, [onBoard, reduced, world]);
+
+  useEffect(() => {
+    if (!world) return;
+    world.onTrainClick = () => void board();
+    return () => {
+      world.onTrainClick = undefined;
+    };
+  }, [world, board]);
+
+  useEffect(() => {
+    const onWheel = (e: WheelEvent) => {
+      if (e.deltaY > 10 && !pageScrolls()) void board();
+    };
+    window.addEventListener('wheel', onWheel, { passive: true });
+    return () => window.removeEventListener('wheel', onWheel);
+  }, [board]);
+
   const wrap = 'pointer-events-none relative z-10 mx-auto w-full max-w-[1280px] px-6 md:px-10 xl:px-0';
   return (
-    <div className="relative flex min-h-dvh flex-col overflow-hidden bg-white text-ink" style={GRID}>
-      <header className={`${wrap} pt-9`}>
+    <div ref={root} className={`relative flex min-h-dvh flex-col overflow-hidden text-ink ${world ? '' : 'bg-white'}`} style={world ? undefined : ARCH_GRID}>
+      <header data-fade className={`${wrap} pt-9`}>
         <div className="flex items-center justify-between gap-4">
           <p className="flex flex-wrap items-center gap-3">
             <span className="font-display text-base font-medium tracking-[0.06em] uppercase">{profile.name}</span>
             {profile.handle && (
-              <span className="rounded-md bg-ink px-2 py-1 font-mono text-xs tracking-wider text-white">
-                {profile.handle}
-              </span>
+              <span className="rounded-md bg-ink px-2 py-1 font-mono text-xs tracking-wider text-white">{profile.handle}</span>
             )}
           </p>
           {profile.location && (
@@ -50,33 +174,53 @@ export function Hero({ profile, onBoard }: Props) {
         <div className="mt-5 h-px bg-mist" />
       </header>
 
-      <main className={`${wrap} pt-10`}>
+      <main data-fade className={`${wrap} pt-10`}>
         <p className="text-mono-label text-slate-500">Developer portfolio — {profile.role}</p>
         <h1 className="mt-3 max-w-[320px] font-display text-[44px] leading-[50px] font-bold tracking-[-0.02em] text-balance">
           {profile.tagline}
         </h1>
         <p className="mt-3 max-w-[400px] text-[15px] leading-6 text-slate-500">{profile.bio}</p>
+        {world && <BoardButton onBoard={() => void board()} className="mt-8 flex w-fit" />}
       </main>
 
-      {/* Train stage: the Figma frame's 1440×900 space. In flow on phones, cover-scaled behind the text from md up. */}
-      <div className="relative mt-6 aspect-[16/10] w-full md:absolute md:top-1/2 md:left-1/2 md:mt-0 md:aspect-auto md:h-[max(100dvh,62.5vw)] md:w-[max(100vw,160dvh)] md:-translate-x-1/2 md:-translate-y-1/2">
-        {/* Not a tab stop: the Board button is the keyboard equivalent. */}
-        <img src="/assets/train.svg" alt="" onClick={onBoard} className="absolute inset-0 size-full cursor-pointer" />
-        <svg aria-hidden="true" viewBox="0 0 1440 900" className="pointer-events-none absolute inset-0 hidden size-full md:block">
-          <ellipse cx="906" cy="499" rx="57" ry="79" fill="none" stroke="#38BDF8" strokeOpacity=".55" strokeDasharray="3 5" />
-          <path d="M906 559 976 613" stroke="#0F172A" strokeOpacity=".55" />
-        </svg>
-        <BoardButton onBoard={onBoard} className="absolute top-[68.11%] left-[66.39%] hidden md:flex" />
+      {/* 2D fallback train stage: the Figma frame's 1440×900 space. In flow on phones, cover-scaled behind the text from md up.
+          The stage carries the zoom; the inner wrapper carries the hover float — one transform each. */}
+      {!world && (
+      <div
+        ref={stage}
+        style={{ transformOrigin: `${DOOR.left} ${DOOR.top}` }}
+        className="relative mt-6 aspect-[16/10] w-full md:absolute md:top-1/2 md:left-1/2 md:mt-0 md:aspect-auto md:h-[max(100dvh,62.5vw)] md:w-[max(100vw,160dvh)] md:-translate-x-1/2 md:-translate-y-1/2"
+      >
+        <div className="absolute inset-0 animate-hover-float">
+          {/* Not a tab stop: the Board button is the keyboard equivalent. */}
+          <img src="/assets/train.svg" alt="" onClick={() => void board()} className="absolute inset-0 size-full cursor-pointer" />
+          <svg aria-hidden="true" viewBox="0 0 1440 900" className="pointer-events-none absolute inset-0 size-full">
+            <polygon ref={doorway} points="896,447 914,442 915,552 897,557" fill="#0C2238" opacity="0" />
+            <g className="hidden md:inline">
+              <ellipse cx="906" cy="499" rx="57" ry="79" fill="none" stroke="#38BDF8" strokeDasharray="3 5" className="origin-center animate-ring-pulse [transform-box:fill-box]" />
+              <path d="M906 559 976 613" stroke="#0F172A" strokeOpacity=".55" />
+            </g>
+          </svg>
+          <span ref={marker} className="absolute size-0" style={DOOR} />
+          <BoardButton onBoard={() => void board()} className="absolute top-[68.11%] left-[66.39%] hidden md:flex" />
+        </div>
       </div>
+      )}
 
-      <div className="relative z-10 flex justify-center px-6 pt-4 md:hidden">
-        <BoardButton onBoard={onBoard} className="flex" />
-      </div>
+      {!world && (
+        <div data-fade className="relative z-10 flex justify-center px-6 pt-4 md:hidden">
+          <BoardButton onBoard={() => void board()} className="flex" />
+        </div>
+      )}
 
-      <footer className={`${wrap} mt-auto flex justify-between gap-4 pt-10 pb-12 text-mono-caption text-slate-500`}>
+      <footer data-fade className={`${wrap} mt-auto flex justify-between gap-4 pt-10 pb-12 text-mono-caption text-slate-500`}>
         <span>Transit line KC-2026 · Cars 01—05</span>
-        <span className="hidden sm:inline">Click the train to board</span>
+        <span className="hidden sm:inline">Scroll ↓ or click the train</span>
       </footer>
+
+      {entry === 'intro' && <div ref={cover} aria-hidden="true" className="pointer-events-none fixed inset-0 z-30 bg-white opacity-0" style={ARCH_GRID} />}
+      {entry === 'intro' && !reduced && <KcEmblem ref={kc} className={`${EMBLEM_ANCHOR} pointer-events-none z-40`} />}
+      <div ref={veil} aria-hidden="true" className="pointer-events-none fixed inset-0 z-30 bg-space opacity-0" />
     </div>
   );
 }
