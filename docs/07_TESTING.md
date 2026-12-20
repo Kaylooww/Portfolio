@@ -15,4 +15,5 @@ Rules:
 - Query by role/label (`getByRole`), not test ids, so a11y regressions fail tests.
 - Each phase adds tests for its own acceptance list (docs/05) before it is marked done.
 
-Commands: `npm test` (once), `npm run test:watch`, `npm run build` (includes typecheck).
+Commands: `npm test` (once), `npm run test:watch`, `npm run build` (includes typecheck), `npm run e2e`
+(Playwright, `tests/e2e/`: builds, serves on :4173 and drives the installed Chrome — no browser download).

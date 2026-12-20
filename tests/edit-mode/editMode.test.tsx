@@ -50,6 +50,16 @@ describe('auth modal', () => {
     expect(fetch.mock.calls.every(([, init]) => init?.method !== 'PATCH')).toBe(true);
   });
 
+  it('traps Tab focus inside the dialog', () => {
+    setup();
+    const cancel = screen.getByRole('button', { name: 'Cancel' });
+    cancel.focus();
+    fireEvent.keyDown(cancel, { key: 'Tab' });
+    expect(screen.getByLabelText('Gist ID')).toHaveFocus();
+    fireEvent.keyDown(screen.getByLabelText('Gist ID'), { key: 'Tab', shiftKey: true });
+    expect(cancel).toHaveFocus();
+  });
+
   it('uses a password field that the browser will not autofill', () => {
     setup();
     const input = screen.getByLabelText('GitHub token');

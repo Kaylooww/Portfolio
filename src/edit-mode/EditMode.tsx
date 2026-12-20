@@ -251,6 +251,14 @@ function AuthModal({
   const [error, setError] = useState('');
   const ids = { title: useId(), gist: useId(), pat: useId(), error: useId() };
 
+  // Give focus back to whatever had it (e.g. the footer year) when the dialog closes.
+  useEffect(() => {
+    const before = document.activeElement;
+    return () => {
+      if (before instanceof HTMLElement) before.focus();
+    };
+  }, []);
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onCancel();
     window.addEventListener('keydown', onKey);
@@ -264,6 +272,20 @@ function AuthModal({
         aria-modal="true"
         aria-labelledby={ids.title}
         className="w-full max-w-md space-y-4 rounded-card border border-cyan/30 bg-panel p-6 text-white shadow-glass"
+        onKeyDown={(e) => {
+          // Focus trap: Tab / Shift+Tab cycle inside the dialog (aria-modal).
+          if (e.key !== 'Tab') return;
+          const items = [...e.currentTarget.querySelectorAll<HTMLElement>('input, button:not([disabled])')];
+          const first = items[0];
+          const last = items[items.length - 1];
+          if (e.shiftKey && document.activeElement === first) {
+            e.preventDefault();
+            last?.focus();
+          } else if (!e.shiftKey && document.activeElement === last) {
+            e.preventDefault();
+            first?.focus();
+          }
+        }}
         onSubmit={async (e) => {
           e.preventDefault();
           setBusy(true);

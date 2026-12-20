@@ -87,3 +87,12 @@ both on a real device before Phase 6.
 - Playwright e2e: board → visit all cars → step outside; edit-mode offline preview → export.
 - Accessibility pass (focus order, modal focus trap, dock `aria-current`), Lighthouse ≥ 90 a11y/SEO/best-practices.
 - **Accept:** deployed to `kyleangelocastro.vercel.app`; docs/06 walkthrough verified end to end.
+- **Done so far (deploy pending):** `vercel.json` (docs/04 CSP + nosniff, referrer, permissions, HSTS; immutable cache
+  for hashed `/assets/*.js|css|woff2`), meta/OG/canonical, KC `favicon.svg`, `robots.txt`, `sitemap.xml`; auth dialog
+  focus trap + focus restore (dock already had `aria-current`). `npm run e2e`: 3D and reduced-motion visitor journeys
+  and the offline-preview → export owner journey pass on the production build in Chrome. Lighthouse on the local
+  production build: desktop a11y 91 / best practices 100 / SEO 100; mobile 100 / 100 / 100. The desktop a11y miss is
+  colour contrast measured mid intro fade (white on ink is ~17:1 once settled; axe tests pass).
+- **Still open (owner):** create the Gist and token (docs/06), import the repo into Vercel, set `VITE_GIST_USERNAME`
+  and `VITE_GIST_ID`, deploy, publish once from Edit Mode with the real token. The CSP headers only apply on Vercel,
+  so check the console there for CSP errors after the first deploy.

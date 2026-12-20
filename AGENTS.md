@@ -23,6 +23,7 @@ that publishes with their GitHub token.
 npm run dev        # dev server
 npm test           # vitest run
 npm run build      # tsc --noEmit + vite build
+npm run e2e        # Playwright journeys against the production build (uses installed Chrome)
 ```
 
 ## Definition of done (every change)
