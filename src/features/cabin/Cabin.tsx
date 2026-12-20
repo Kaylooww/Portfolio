@@ -121,7 +121,7 @@ export function Cabin({ car, data, onNavigate, onExit, world = null }: Props) {
       else if (e.key === 'Escape') exit();
     };
     const onWheel = (e: WheelEvent) => {
-      if (Math.abs(e.deltaY) < 10 || pageScrolls() || e.timeStamp - last < WHEEL_COOLDOWN_MS) return;
+      if (Math.abs(e.deltaY) < 10 || isTyping(e.target) || pageScrolls() || e.timeStamp - last < WHEEL_COOLDOWN_MS) return;
       last = e.timeStamp;
       if (e.deltaY > 0) void go(car + 1);
       else if (car === 0) exit();

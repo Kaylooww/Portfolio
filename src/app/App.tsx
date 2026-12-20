@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { Cabin } from '../features/cabin/Cabin';
 import { CARS } from '../features/cabin/cars';
 import { Hero, type HeroEntry } from '../features/hero/Hero';
@@ -6,7 +6,11 @@ import { Loader } from '../features/loader/Loader';
 import type { World } from '../features/world/World';
 import { pad2 } from '../lib/format';
 import { reducedMotion } from '../lib/motion';
+import type { PortfolioData } from '../data/schema';
 import { useStoredPortfolio } from '../storage/useStoredPortfolio';
+
+// Owner-only editor: its own chunk, fetched only after a trigger, so visitors never download or render it (docs/04).
+const EditMode = lazy(() => import('../edit-mode/EditMode'));
 
 type View = { scene: 'loading' } | { scene: 'hero'; entry: HeroEntry } | { scene: 'cabin'; car: number };
 
@@ -28,7 +32,10 @@ const initialView = (three: boolean): View => {
 
 /** Scene state machine: loading → hero (intro) → cabin ⇄ cars → hero (exit). Transitions live in Hero and Cabin. */
 export default function App() {
-  const { data } = useStoredPortfolio();
+  const { data: live } = useStoredPortfolio();
+  const [editing, setEditing] = useState(() => new URLSearchParams(window.location.search).get('edit') === 'true');
+  const [preview, setPreview] = useState<PortfolioData | null>(null);
+  const data = preview ?? live;
   const [three, setThree] = useState(canUse3D);
   const [view, setView] = useState<View>(() => initialView(three));
   const [loaderDone, setLoaderDone] = useState(false);
@@ -76,6 +83,20 @@ export default function App() {
     return () => window.removeEventListener('hashchange', onHash);
   }, []);
 
+  // Edit Mode triggers: Ctrl/Cmd+Shift+E, ?edit=true (above), triple-click on the footer year (Hero).
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'e') {
+        e.preventDefault();
+        setEditing(true);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
+  const openEditor = useCallback(() => setEditing(true), []);
+  const closeEditor = useCallback(() => setEditing(false), []);
+
   const loaded = useCallback(() => setLoaderDone(true), []);
   const navigate = useCallback((car: number) => setView({ scene: 'cabin', car }), []);
   const exit = useCallback(() => setView({ scene: 'hero', entry: 'exit' }), []);
@@ -85,9 +106,20 @@ export default function App() {
       {three && <canvas ref={canvas} aria-hidden="true" className="fixed inset-0 block size-full" />}
       {view.scene === 'loading' && <Loader onDone={loaded} />}
       {view.scene === 'hero' && (
-        <Hero profile={data.profile} entry={view.entry} world={world} onBoard={() => setView({ scene: 'cabin', car: 0 })} />
+        <Hero
+          profile={data.profile}
+          entry={view.entry}
+          world={world}
+          onBoard={() => setView({ scene: 'cabin', car: 0 })}
+          onEditRequest={openEditor}
+        />
       )}
       {view.scene === 'cabin' && <Cabin car={view.car} data={data} world={world} onNavigate={navigate} onExit={exit} />}
+      {editing && (
+        <Suspense fallback={null}>
+          <EditMode live={live} onPreview={setPreview} onClose={closeEditor} />
+        </Suspense>
+      )}
     </>
   );
 }

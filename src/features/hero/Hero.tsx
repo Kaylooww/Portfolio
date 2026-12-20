@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ARCH_GRID } from '../../components/ui/archGrid';
 import type { PortfolioData } from '../../data/schema';
-import { pageScrolls, play, reducedMotion, stopAnimations } from '../../lib/motion';
+import { isTyping, pageScrolls, play, reducedMotion, stopAnimations } from '../../lib/motion';
 import { EMBLEM_ANCHOR, KcEmblem } from '../loader/KcEmblem';
 import type { World } from '../world/World';
 
@@ -9,7 +9,14 @@ import type { World } from '../world/World';
 export type HeroEntry = 'intro' | 'exit' | 'none';
 
 /** `world`: the 3D scene when WebGL is on; without it the hero plays the 2D Figma version. */
-type Props = { profile: PortfolioData['profile']; onBoard: () => void; entry?: HeroEntry; world?: World | null };
+type Props = {
+  profile: PortfolioData['profile'];
+  onBoard: () => void;
+  entry?: HeroEntry;
+  world?: World | null;
+  /** Triple-click on the copyright year opens the Edit Mode auth modal (docs/04). */
+  onEditRequest?: () => void;
+};
 
 const KC_FLIGHT_MS = 900;
 const SWEEP_MS = 1450;
@@ -36,7 +43,7 @@ function BoardButton({ onBoard, className }: { onBoard: () => void; className: s
 }
 
 /** White exterior hero (Figma frames 02, 02a intro, 02b float, 02c boarding, 02d exiting). */
-export function Hero({ profile, onBoard, entry = 'none', world = null }: Props) {
+export function Hero({ profile, onBoard, entry = 'none', world = null, onEditRequest }: Props) {
   const [reduced] = useState(reducedMotion);
   const root = useRef<HTMLDivElement>(null);
   const stage = useRef<HTMLDivElement>(null);
@@ -147,7 +154,7 @@ export function Hero({ profile, onBoard, entry = 'none', world = null }: Props) 
 
   useEffect(() => {
     const onWheel = (e: WheelEvent) => {
-      if (e.deltaY > 10 && !pageScrolls()) void board();
+      if (e.deltaY > 10 && !isTyping(e.target) && !pageScrolls()) void board();
     };
     window.addEventListener('wheel', onWheel, { passive: true });
     return () => window.removeEventListener('wheel', onWheel);
@@ -214,7 +221,9 @@ export function Hero({ profile, onBoard, entry = 'none', world = null }: Props) 
       )}
 
       <footer data-fade className={`${wrap} mt-auto flex justify-between gap-4 pt-10 pb-12 text-mono-caption text-slate-500`}>
-        <span>Transit line KC-2026 · Cars 01—05</span>
+        <span>
+          <span onClick={(e) => e.detail === 3 && onEditRequest?.()}>© 2026</span> · Transit line KC-2026 · Cars 01—05
+        </span>
         <span className="hidden sm:inline">Scroll ↓ or click the train</span>
       </footer>
 

@@ -65,7 +65,7 @@ frame's camera and lens (view offset), so it lands on frame 02.
 **Not done:** Lighthouse mobile score and 60 fps measurement — the preview pane is throttled; run
 both on a real device before Phase 6.
 
-## Phase 5 — Owner Edit Mode
+## Phase 5 — Owner Edit Mode ✅
 
 - Triggers, auth modal, toolbar, credential storage — exactly per docs/04.
 - Lazy `edit-mode/` chunk; public DOM purity test (no admin elements when off).
@@ -74,6 +74,11 @@ both on a real device before Phase 6.
 - Save & Publish → `PATCH /gists/:id` with `files["portfolio.json"].content`.
 - **Tests:** every toast case in docs/04; purity test; reorder/duplicate pure functions.
 - **Accept:** publish from a real token updates the live site (raw URL) within the CDN window; wrong token → 401 toast, nothing saved remotely.
+- **Done as:** `src/edit-mode/` (`EditMode.tsx` lazy chunk ~5 KB gzip, `Editors.tsx`, `listOps.ts`). The editors live in a
+  right-hand drawer (one tab per section, cards with Add / Duplicate / ↑↓ / Delete-with-confirm, pill lists with `×` and
+  `+ Add`) rather than inline on the cards; the page behind previews the draft live, but only once it passes the schema,
+  so an unsafe URL never reaches an `href`. Toasts for every docs/04 case, the purity test and list-helper tests pass
+  against a mocked GitHub. **Not yet verified:** publishing with a real token and Gist — needs the owner's Gist (docs/06).
 
 ## Phase 6 — Ship
 

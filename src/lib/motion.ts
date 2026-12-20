@@ -20,6 +20,7 @@ export function stopAnimations(els: (Element | null | undefined)[]) {
 /** True when the page itself scrolls — then the wheel scrolls content instead of switching scenes. */
 export const pageScrolls = (): boolean => document.documentElement.scrollHeight > window.innerHeight + 1;
 
-/** Keys typed into a field must never move the train. */
+/** Keys typed into a field, or keys/wheel inside the Edit Mode UI, must never move the train. */
 export const isTyping = (target: EventTarget | null): boolean =>
-  target instanceof HTMLElement && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName));
+  target instanceof HTMLElement &&
+  (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName) || !!target.closest('[data-edit-ui]'));
