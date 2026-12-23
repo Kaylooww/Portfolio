@@ -44,7 +44,7 @@ Work proceeds **one phase at a time**. A phase is done only when its acceptance 
 
 - Scene state machine in `app/` (loading → exterior → boarding → cabin ⇄ transition → exiting).
 - Implement every row of docs/03 §Motion with CSS transforms/transitions (one transform per zoom container).
-- Keyboard: ←/→ cars, Esc step outside; wheel with 500 ms cooldown; URL hash `#car-03` deep links.
+- Keyboard: ←/→ cars, Esc step outside; wheel boards from the hero (wheel between cars removed by owner request); URL hash `#car-03` deep links.
 - `prefers-reduced-motion` path.
 - **Accept:** timings match docs/03 within ±100 ms; no layout shift; 60 fps on mid laptop (Performance panel).
 - **Done as:** Web Animations API via `src/lib/motion.ts` (not CSS transitions, so each step can be awaited); the configured duration/easing of every step was read back in the browser and matches docs/03. The 60 fps check was **not** done — the preview pane was throttled; run the Performance panel on a real laptop before Phase 6.

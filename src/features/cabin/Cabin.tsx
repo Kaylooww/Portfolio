@@ -3,7 +3,7 @@ import { flushSync } from 'react-dom';
 import { ExitIcon } from '../../components/ui/icons';
 import type { PortfolioData } from '../../data/schema';
 import { pad2 } from '../../lib/format';
-import { isTyping, pageScrolls, play, reducedMotion, stopAnimations } from '../../lib/motion';
+import { isTyping, play, reducedMotion, stopAnimations } from '../../lib/motion';
 import { CarDock } from '../dock/CarDock';
 import type { World } from '../world/World';
 import { CARS, CarContent } from './cars';
@@ -19,7 +19,6 @@ const VIOLET_AMBIENT = {
 // Figma "Emerald Spill" behind the open doors (frame 04, mapped back from its 1.45× camera).
 const EMERALD_SPILL = { background: 'radial-gradient(closest-side, rgb(52 211 153 / .3), rgb(52 211 153 / 0))' };
 const DOOR_BOX = 'absolute top-[32.22%] left-[43.4%] h-[41.11%] w-[13.19%]';
-const WHEEL_COOLDOWN_MS = 500;
 
 export function Cabin({ car, data, onNavigate, onExit, world = null }: Props) {
   const [reduced] = useState(reducedMotion);
@@ -111,28 +110,16 @@ export function Cabin({ car, data, onNavigate, onExit, world = null }: Props) {
     };
   }, [world, go]);
 
-  // Keyboard: ←/→ between cars, Esc steps outside. Wheel: ↓ next, ↑ previous (↑ on car 01 steps outside).
+  // Keyboard: ←/→ between cars, Esc steps outside.
   useEffect(() => {
-    let last = -Infinity;
     const onKey = (e: KeyboardEvent) => {
       if (e.altKey || e.ctrlKey || e.metaKey || isTyping(e.target)) return;
       if (e.key === 'ArrowRight') void go(car + 1);
       else if (e.key === 'ArrowLeft') void go(car - 1);
       else if (e.key === 'Escape') exit();
     };
-    const onWheel = (e: WheelEvent) => {
-      if (Math.abs(e.deltaY) < 10 || isTyping(e.target) || pageScrolls() || e.timeStamp - last < WHEEL_COOLDOWN_MS) return;
-      last = e.timeStamp;
-      if (e.deltaY > 0) void go(car + 1);
-      else if (car === 0) exit();
-      else void go(car - 1);
-    };
     window.addEventListener('keydown', onKey);
-    window.addEventListener('wheel', onWheel, { passive: true });
-    return () => {
-      window.removeEventListener('keydown', onKey);
-      window.removeEventListener('wheel', onWheel);
-    };
+    return () => window.removeEventListener('keydown', onKey);
   }, [car, go, exit]);
 
   const total = pad2(CARS.length);

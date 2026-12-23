@@ -105,13 +105,16 @@ describe('keyboard, wheel and deep links', () => {
     expect(await screen.findByRole('heading', { level: 1 })).toBeInTheDocument();
   });
 
-  it('wheel boards from the hero and moves down the train', async () => {
+  it('wheel boards from the hero but never changes cars', async () => {
     await startAtHero();
     fireEvent.wheel(window, { deltaY: 120 });
     expect(await screen.findByText(/Car 01 \/ 05/)).toBeInTheDocument();
     await settle();
-    fireEvent.wheel(window, { deltaY: 120 });
-    expect(await screen.findByText(/Car 02 \/ 05/)).toBeInTheDocument();
+    for (const deltaY of [120, -120]) {
+      fireEvent.wheel(window, { deltaY });
+      await act(() => new Promise((r) => setTimeout(r, 100)));
+      expect(screen.getByText(/Car 01 \/ 05/)).toBeInTheDocument();
+    }
   });
 
   it('opens straight into a car from #car-03 and keeps the hash in step', async () => {

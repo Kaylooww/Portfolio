@@ -28,7 +28,7 @@ Two hard constraints shape everything:
 | Vite + React + TS + Tailwind scaffold, tokens, docs, skills | ✅ present | 0 |
 | Schema + validation + default data + storageService (37 tests) | ✅ present | 1 |
 | Static hero + five cabin cars rendered from data, dock navigation, axe-clean (48 tests) | ✅ present | 2 |
-| Loader, KC emblem intro, hover float, boarding zoom, door transitions, step outside; ←/→/Esc, wheel, `#car-0N` deep links, reduced-motion path (54 tests) | ✅ present | 3 |
+| Loader, KC emblem intro, hover float, boarding zoom, door transitions, step outside; ←/→/Esc, wheel to board (hero only), `#car-0N` deep links, reduced-motion path (54 tests) | ✅ present | 3 |
 | three.js world (lazy chunk): Figma Shinkansen shell in 3D with the frame's camera and lens, KC docks on the door badge then sweeps to the front, boarding through the door, sliding bulkhead doors + aisle glide between cars, step outside back to the front view, live space; 2D Figma path kept for no-WebGL / reduced motion (59 tests) | ✅ present | 4 |
 | Owner Edit Mode (lazy chunk): Ctrl/Cmd+Shift+E, `?edit=true`, triple-click footer year → auth modal (Verify & Unlock / Offline Preview); toolbar (publish, discard, export/import, Exit & Lock); editor drawer for every section with live preview; 500 ms draft autosave (77 tests) | ✅ present (real-Gist publish not yet tried) | 5 |
 | `vercel.json` CSP + security + cache headers, meta/OG, favicon, robots, sitemap, dialog focus trap, Playwright journeys (3 pass), Lighthouse ≥ 91 a11y / 100 best practices / 100 SEO (78 tests) | ✅ present | 6 |
