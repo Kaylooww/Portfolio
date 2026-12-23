@@ -36,7 +36,8 @@ tokens with `use_figma`, export the train SVG for `public/assets/`.
 - Car 02 shows skills as logo buttons that expand to the name on press, not text pills (owner request).
 - Hero location shows `profile.location` (no `UTC+8`); the right footer caption reads "Scroll ↓ or click the train".
 - Certification eyebrows are `<month year> · <kind>`, so the Cisco card reads `COURSEWORK` (Figma: `IT227G · COURSEWORK`).
-- Small grey labels on the dark cards use slate-400 instead of Figma's slate-500, which fails WCAG AA contrast (4.0:1) on the glass fill.
+- Car 06 Peer Reviews (and the train's sixth car) is an owner addition with no Figma frame.
+- Glass cards are 88% opaque (Figma 72%) and their grey text is slate-300 (Figma slate-400/500), after reader feedback that the text was hard to read.
 - The audio toggle in the cabin HUD is omitted until the site has audio (a button that does nothing fails a11y).
 - With WebGL on, the whole ride is the three.js world (Phase 4). The train's outer shell is Figma's: `world/skin.ts` rebuilds the projection model that drew frame 02 (same section, nose, canopy, headlights, stripes, windows, KC door at the back of car 01) and the front view uses the frame's camera and lens. Per the owner, the bulkhead doors, cabin interiors and space follow the three.js prototype. The flat Figma art is the fallback for no-WebGL and reduced motion.
 - 3D shell vs. frame 02 (owner request): restyled after the owner's concept photo — clear-coated silver body; windshield, stripes, windows and skirt are lit glossy materials sharing one studio reflection, short rounded nose under a large wraparound windshield, light strips below it, blue sweep stripe, one tinted window band per car, dark skirt, roof pods on cars 02 and 04. No ink outline; cars are joined by slim silver connectors; no background grid behind the 3D train.

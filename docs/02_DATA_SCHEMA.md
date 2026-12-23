@@ -24,7 +24,7 @@ this document. Phase 1 encodes it as a zod schema in `src/data/schema.ts`; the T
     "handle": "@Kaylooww",
     "role": "BS Information Technology Student · Developer",
     "tagline": "Next stop: my work.",
-    "bio": "A five-car express through education, skills, projects, certifications and contact. Board when ready.",
+    "bio": "A six-car express through education, skills, projects, certifications, contact and peer reviews. Board when ready.",
     "location": "Cebu City, Philippines",
     "availableForWork": true,
     "avatarUrl": "/assets/profile.webp",
@@ -104,5 +104,6 @@ private, so it shows no GitHub link; add `repoUrl` once the repo is public. Live
 | `projects` | 03 | 3-column grid; `featured` gets the cyan highlight border; `category` is the card's corner label; Live/GitHub links render only when the URL is set; **Details →** opens an in-card view with `details`, `highlights`, tags and every link (`liveUrl`, `repoUrl`, then `links`). The three detail fields default to empty, so older data still loads |
 | `certifications` | 04 | grouped under `group` headings (in the order groups first appear; blank → "Other"), newest first inside each group (undated last); `kind` ∈ award · hackathon · competition · certification · coursework, emerald label for the first three. Groups collapse/expand; all start collapsed. `imageUrl` is the preview on the card and `pdfUrl` the file it opens (both in `public/assets/certificates/`); a preview image is used because the CSP blocks embedded PDFs. `startDate` turns the date into a range; cards show only the first `highlights` entry (else `issuer`), and "View details" shows everything. `group`, `startDate`, `imageUrl`, `pdfUrl` default to `""` and `highlights` to `[]`, no version bump. |
 | `profile.socials` + `profile.location` | 05 | quick-copy tiles |
+| *(not in this file)* | 06 | peer reviews live as issues in a private GitHub repo; schema in `src/data/review.js`, setup in docs/09 |
 | `experience` | (spec only) | rendered under Car 04 if non-empty; no Figma frame yet |
 | `profile.name/handle/tagline/bio` | hero | top nav + headline |

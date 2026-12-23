@@ -51,7 +51,7 @@ export function Loader({ onDone }: { onDone: () => void }) {
           </div>
         </div>
         <p className="fixed top-12 left-6 text-mono-caption text-slate-500 md:left-20">KC / Portfolio express — v1.0</p>
-        <p className="fixed bottom-12 left-6 text-mono-caption text-slate-500 md:left-20">SYS ▸ Cars 05/05 loaded</p>
+        <p className="fixed bottom-12 left-6 text-mono-caption text-slate-500 md:left-20">SYS ▸ Cars 06/06 loaded</p>
         <p className="fixed right-20 bottom-12 hidden text-mono-caption text-slate-500 md:block">
           10.3157° N · 123.8854° E — Cebu City, PH
         </p>

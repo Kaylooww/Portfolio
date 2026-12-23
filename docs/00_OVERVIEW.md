@@ -3,8 +3,8 @@
 **Space Train Portfolio** — the personal portfolio of Kyle Angelo C. Castro (@Kaylooww),
 3rd-year BS Information Technology student at Cebu Institute of Technology – University.
 
-Visitors land on a white "architectural" hero with a hovering five-car bullet train, click the
-train to board, and ride through five deep-space cabin cars — one per portfolio section:
+Visitors land on a white "architectural" hero with a hovering six-car bullet train, click the
+train to board, and ride through six deep-space cabin cars — one per portfolio section:
 
 | Car | Section | Figma frame |
 |-----|---------|-------------|
@@ -13,10 +13,12 @@ train to board, and ride through five deep-space cabin cars — one per portfoli
 | 03 | Projects | `06 — Car 03 · Projects` |
 | 04 | Certifications & Awards | `07 — Car 04 · Certifications & Awards` |
 | 05 | Contact Me | `08 — Car 05 · Contact Me` |
+| 06 | Peer Reviews | owner request, not in Figma |
 
 Two hard constraints shape everything:
 
-1. **No backend, no database.** Content is one `portfolio.json` stored in a public GitHub Gist,
+1. **No database, and one server function.** `api/reviews.js` takes peer reviews (owner decision, docs/09); everything
+   else is static. Content is one `portfolio.json` stored in a public GitHub Gist,
    with a hardcoded fallback so the site never renders blank (docs/02, docs/06).
 2. **Owner-only Edit Mode** in the browser. Security comes from a GitHub token that only the owner
    holds — never from a password in the code (docs/04).
@@ -33,6 +35,7 @@ Two hard constraints shape everything:
 | Owner Edit Mode (lazy chunk): Ctrl/Cmd+Shift+E, `?edit=true`, triple-click footer year → auth modal (Verify & Unlock / Offline Preview); toolbar (publish, discard, export/import, Exit & Lock); editor drawer for every section with live preview; 500 ms draft autosave (77 tests) | ✅ present (real-Gist publish not yet tried) | 5 |
 | `vercel.json` CSP + security + cache headers, meta/OG, favicon, robots, sitemap, dialog focus trap, Playwright journeys (3 pass), Lighthouse ≥ 91 a11y / 100 best practices / 100 SEO (78 tests) | ✅ present | 6 |
 | Vercel deploy (`kylecastro.vercel.app`) | ✅ | 6 |
+| Car 06 Peer Reviews: form with optional photo → private GitHub issue → shown once approved (label or Edit Mode → Reviews) | ✅ built, ⏳ owner setup (docs/09) | — |
 | Real-Gist publish: Vercel env vars + docs/06 walkthrough | ⏳ owner action | 6 |
 
 ## Run it

@@ -2,8 +2,8 @@
 
 ## Project in one paragraph
 A database-free, single-page portfolio for Kyle Angelo C. Castro. The visitor boards a hovering
-five-car bullet train (white exterior hero) and moves through five deep-space cabin cars
-(Education, Skills, Projects, Certifications & Awards, Contact). Content is one `portfolio.json`
+six-car bullet train (white exterior hero) and moves through six deep-space cabin cars
+(Education, Skills, Projects, Certifications & Awards, Contact, Peer Reviews). Content is one `portfolio.json`
 in a GitHub Gist with a hardcoded fallback. The owner edits it in-browser via a hidden Edit Mode
 that publishes with their GitHub token.
 
@@ -17,6 +17,7 @@ that publishes with their GitHub token.
 - `docs/06_GIST_SETUP.md` — owner one-time setup
 - `docs/07_TESTING.md` — test strategy
 - `docs/08_FIGMA_REFERENCE.md` — Figma file + frame node ids
+- `docs/09_REVIEWS_SETUP.md` — peer reviews: server function, private repo, approval
 
 ## Commands
 ```bash

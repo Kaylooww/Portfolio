@@ -12,7 +12,7 @@ export const INITIAL_PORTFOLIO_DATA: PortfolioData = {
     handle: '@Kaylooww',
     role: '3rd-year BSIT · CIT-U',
     tagline: 'Next stop: my work.',
-    bio: 'A five-car express through education, skills, projects, certifications and contact. Board when ready.',
+    bio: 'A six-car express through education, skills, projects, certifications, contact and peer reviews. Board when ready.',
     location: 'Cebu City, Philippines',
     availableForWork: true,
     avatarUrl: '/assets/profile.webp',

@@ -225,7 +225,7 @@ export function Hero({ profile, onBoard, entry = 'none', world = null, onEditReq
 
       <footer data-fade className={`${wrap} mt-auto flex justify-between gap-4 pt-10 pb-12 text-mono-caption text-slate-500`}>
         <span>
-          <span onClick={(e) => e.detail === 3 && onEditRequest?.()}>© 2026</span> · Transit line KC-2026 · Cars 01—05
+          <span onClick={(e) => e.detail === 3 && onEditRequest?.()}>© 2026</span> · Transit line KC-2026 · Cars 01—06
         </span>
         <span className="hidden sm:inline">Scroll ↓ or click the train</span>
       </footer>

@@ -24,7 +24,8 @@ On Vercel: Project → Settings → Environment Variables → add `VITE_GIST_USE
 GitHub → Settings → Developer settings → **Fine-grained tokens** → Generate new token:
 
 - Expiration: 30–90 days (set a calendar reminder to rotate).
-- Repository access: **Public repositories (read-only)** — the token needs no repo access.
+- Repository access: **Public repositories (read-only)** — the token needs no repo access. (To approve peer reviews
+  in Edit Mode, choose only `portfolio-reviews` with **Issues: Read and write** instead; docs/09.)
 - Account permissions → **Gists: Read and write**. Nothing else.
 
 Copy the token. **Do not** put it in `.env`, Vercel, the repo, or chat. It is typed only into the

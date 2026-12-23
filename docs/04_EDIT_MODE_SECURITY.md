@@ -27,7 +27,8 @@ bundle and protects nothing. Reviews must reject it.
 ## Token rules
 
 - **Fine-grained token**, only **Account permissions → Gists: Read and write**, with an expiry
-  (≤ 90 days). No repo access. Setup: docs/06.
+  (≤ 90 days). No repo access, except **Issues: Read and write** on the private reviews repo if you approve
+  peer reviews in Edit Mode. Setup: docs/06, docs/09.
 - Stored only in the owner's browser: `localStorage.gh_owner_pat`, `localStorage.gh_gist_id`.
 - **Exit & Lock** offers "also clear credentials"; **Lock / Clear Credentials** wipes both keys.
 - The token is sent **only** to `https://api.github.com`. Never logged, never put in a URL,
@@ -52,6 +53,13 @@ Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'
 
 Residual risk (accepted): a compromised dependency could read the token. Keep dependencies
 minimal, keep the token's scope to Gists only, and rotate it if in doubt.
+
+## The server token for peer reviews
+
+`REVIEWS_GITHUB_TOKEN` is a second, separate token: Issues on one private repo only. It lives in Vercel's environment and
+is read only by `api/reviews.js`; it never gets a `VITE_` prefix, and errors never include it. The owner's PAT is never sent
+to our server: Edit Mode moderates by calling `api.github.com` directly. A review is public only if its issue has the
+`approved` label, which the public form cannot set.
 
 ## Toolbar (visible only in Edit Mode)
 

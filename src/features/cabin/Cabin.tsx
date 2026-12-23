@@ -20,6 +20,12 @@ const VIOLET_AMBIENT = {
 const EMERALD_SPILL = { background: 'radial-gradient(closest-side, rgb(52 211 153 / .3), rgb(52 211 153 / 0))' };
 const DOOR_BOX = 'absolute top-[32.22%] left-[43.4%] h-[41.11%] w-[13.19%]';
 
+/** Fades the card in, then lets go: an opacity animation still held on an ancestor disables the glass card's backdrop blur. */
+function expandCard(el: HTMLElement | null, delay = 0) {
+  stopAnimations([el]);
+  return play(el, [{ opacity: 0, transform: 'translateY(16px) scale(.98)' }, { opacity: 1, transform: 'none' }], { delay, duration: 300, easing: 'ease-out', fill: 'backwards' });
+}
+
 export function Cabin({ car, data, onNavigate, onExit, world = null }: Props) {
   const [reduced] = useState(reducedMotion);
   const [transit, setTransit] = useState<number | null>(null); // target car while the doors are open
@@ -41,11 +47,7 @@ export function Cabin({ car, data, onNavigate, onExit, world = null }: Props) {
   useLayoutEffect(() => {
     if (!world) void play(veil.current, [{ opacity: 1 }, { opacity: 0 }], { duration: reduced ? 150 : 300 });
     if (!reduced) {
-      void play(card.current, [{ opacity: 0, transform: 'translateY(16px) scale(.98)' }, { opacity: 1, transform: 'none' }], {
-        delay: 150,
-        duration: 300,
-        easing: 'ease-out',
-      });
+      void expandCard(card.current, 150);
     }
     return () => stopAnimations([veil.current, card.current]);
   }, [reduced, world]);
@@ -56,7 +58,6 @@ export function Cabin({ car, data, onNavigate, onExit, world = null }: Props) {
       if (busy.current || target === car || target < 0 || target >= CARS.length) return;
       busy.current = true;
       const collapse = () => play(card.current, [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(-24px) scale(.96)' }], { duration: 300, easing: 'ease-in' });
-      const expand = (delay = 0) => play(card.current, [{ opacity: 0, transform: 'translateY(16px) scale(.98)' }, { opacity: 1, transform: 'none' }], { delay, duration: 300, easing: 'ease-out' });
       if (world) {
         // 3D: card collapses, the doors on the path slide open, the camera glides down the aisle into the car.
         setTransit(target);
@@ -65,7 +66,7 @@ export function Cabin({ car, data, onNavigate, onExit, world = null }: Props) {
           setTransit(null);
           onNavigate(target);
         });
-        await expand();
+        await expandCard(card.current);
       } else if (reduced) {
         await play(veil.current, [{ opacity: 0 }, { opacity: 1 }], { duration: 150 });
         flushSync(() => onNavigate(target));
@@ -84,7 +85,7 @@ export function Cabin({ car, data, onNavigate, onExit, world = null }: Props) {
         stopAnimations([backdrop.current]);
         await Promise.all([
           play(veil.current, [{ opacity: 1 }, { opacity: 0 }], { duration: 225 }),
-          expand(75),
+          expandCard(card.current, 75),
         ]);
       }
       busy.current = false;

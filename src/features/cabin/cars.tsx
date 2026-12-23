@@ -6,14 +6,16 @@ import { SkillIcons } from '../../components/ui/SkillIcons';
 import { TagList } from '../../components/ui/Tag';
 import type { PortfolioData } from '../../data/schema';
 import { formatMonth, pad2 } from '../../lib/format';
+import { ReviewsCar } from './ReviewsCar';
 
-/** The five cars, in train order (docs/02 §Section → car mapping). */
+/** The six cars, in train order (docs/02 §Section → car mapping). */
 export const CARS = [
   { label: 'Education', ambient: 'cyan' },
   { label: 'Skills', ambient: 'violet' },
   { label: 'Projects', ambient: 'cyan' },
   { label: 'Certifications & Awards', ambient: 'cyan' },
   { label: 'Contact Me', ambient: 'cyan' },
+  { label: 'Peer Reviews', ambient: 'cyan' },
 ] as const;
 
 export function CarContent({ car, data }: { car: number; data: PortfolioData }) {
@@ -26,8 +28,10 @@ export function CarContent({ car, data }: { car: number; data: PortfolioData }) 
       return <ProjectsCar projects={data.projects} />;
     case 3:
       return <CertificationsCar certifications={data.certifications} />;
-    default:
+    case 4:
       return <ContactCar profile={data.profile} />;
+    default:
+      return <ReviewsCar owner={data.profile.name} />;
   }
 }
 
@@ -38,11 +42,11 @@ function EducationCar({ education }: { education: PortfolioData['education'] }) 
       {education.map((e) => (
         <div key={e.id} className="mt-5">
           <h3 className="font-display text-[30px] leading-9 font-bold tracking-[-0.01em] text-white">{e.degree}</h3>
-          <p className="mt-5 text-lg text-slate-400">{[e.institution, e.detail].filter(Boolean).join('  •  ')}</p>
+          <p className="mt-5 text-lg text-slate-300">{[e.institution, e.detail].filter(Boolean).join('  •  ')}</p>
           {e.coursework.length > 0 && (
             <>
               <div className="my-6 h-px bg-white/10" />
-              <p className="text-mono-caption text-slate-400">Coursework</p>
+              <p className="text-mono-caption text-slate-300">Coursework</p>
               <TagList items={e.coursework} className="mt-4" />
             </>
           )}
@@ -68,7 +72,7 @@ function SkillsCar({ skills }: { skills: PortfolioData['skills'] }) {
           <div key={s.id} className="grid gap-3 py-5 md:grid-cols-[192px_1fr] md:items-center md:gap-x-0">
             <div>
               <h3 className="text-mono-label text-violet">{s.category}</h3>
-              <p className="mt-1 text-mono-caption text-slate-400 normal-case">{pad2(s.items.length)} items</p>
+              <p className="mt-1 text-mono-caption text-slate-300 normal-case">{pad2(s.items.length)} items</p>
             </div>
             <SkillIcons items={s.items} />
           </div>
@@ -111,10 +115,10 @@ function ProjectsCar({ projects }: { projects: PortfolioData['projects'] }) {
           >
             <div className="flex items-baseline justify-between gap-3 text-mono-label">
               <span className="text-cyan">P/{pad2(i + 1)}</span>
-              <span className="text-right text-slate-400">{p.category}</span>
+              <span className="text-right text-slate-300">{p.category}</span>
             </div>
             <h3 className="mt-3 font-display text-xl font-medium text-white">{p.title}</h3>
-            <p className="mt-2 text-[13px] leading-5 text-slate-400">{p.description}</p>
+            <p className="mt-2 text-[13px] leading-5 text-slate-300">{p.description}</p>
             <TagList items={p.tags} className="mt-3" />
             <p className="mt-auto flex flex-wrap items-center gap-x-4 gap-y-2 pt-5">
               <button
@@ -170,16 +174,16 @@ function ProjectDetail({ project: p, n, onClose }: { project: PortfolioData['pro
       <div className="mt-5">
           <div className="flex items-baseline gap-4 text-mono-label">
             <span className="text-cyan">P/{pad2(n)}</span>
-            <span className="text-slate-400">{p.category}</span>
+            <span className="text-slate-300">{p.category}</span>
           </div>
           <h3 id={`${p.id}-title`} className="mt-3 font-display text-[30px] leading-9 font-bold tracking-[-0.01em] text-white">
             {p.title}
           </h3>
           <p className="mt-4 text-lg text-slate-300">{p.description}</p>
-          {p.details && <p className="mt-4 leading-7 whitespace-pre-line text-slate-400">{p.details}</p>}
+          {p.details && <p className="mt-4 leading-7 whitespace-pre-line text-slate-300">{p.details}</p>}
           {p.highlights.length > 0 && (
             <>
-              <p className="mt-6 text-mono-caption text-slate-400">Highlights</p>
+              <p className="mt-6 text-mono-caption text-slate-300">Highlights</p>
               <ul className="mt-3 list-disc space-y-1.5 pl-5 text-slate-300 marker:text-cyan">
                 {p.highlights.map((h) => (
                   <li key={h}>{h}</li>
@@ -187,7 +191,7 @@ function ProjectDetail({ project: p, n, onClose }: { project: PortfolioData['pro
               </ul>
             </>
           )}
-          <p className="mt-6 text-mono-caption text-slate-400">Built with</p>
+          <p className="mt-6 text-mono-caption text-slate-300">Built with</p>
           <TagList items={p.tags} className="mt-3" />
           {links.length > 0 && (
             <p className="mt-6 flex flex-wrap gap-x-6 gap-y-3">
@@ -247,7 +251,7 @@ function CertificationsCar({ certifications }: { certifications: PortfolioData['
               <summary className="flex min-h-11 cursor-pointer list-none items-center gap-3 rounded border-b border-white/8 hover:border-cyan/60 focus-visible:outline-2 focus-visible:outline-cyan [&::-webkit-details-marker]:hidden">
                 <h3 className="flex items-baseline gap-3 text-mono-label text-cyan">
                   {group}
-                  <span className="text-mono-caption text-slate-400">{pad2(items.length)}</span>
+                  <span className="text-mono-caption text-slate-300">{pad2(items.length)}</span>
                 </h3>
                 <ChevronRight className="ml-auto size-4 text-cyan transition-transform group-open:rotate-90 motion-reduce:transition-none" />
               </summary>
@@ -332,7 +336,7 @@ function CertificateDetail({ cert: c, onClose }: { cert: Certificate; onClose: (
       <h3 id={`${c.id}-title`} className="mt-3 font-display text-[30px] leading-9 font-bold tracking-[-0.01em] text-white">
         {c.title}
       </h3>
-      {c.issuer && <p className="mt-3 text-slate-400">{c.issuer}</p>}
+      {c.issuer && <p className="mt-3 text-slate-300">{c.issuer}</p>}
       {c.highlights.length > 0 && (
         <ul className="mt-5 list-disc space-y-2 pl-5 leading-7 text-slate-300 marker:text-cyan">
           {c.highlights.map((h) => (
@@ -387,7 +391,7 @@ function ContactCar({ profile }: { profile: PortfolioData['profile'] }) {
     <GlassCard
       number="05"
       label="Contact Me"
-      meta="End of line · Car 05"
+      meta={`Channels · ${pad2(tiles.length)}`}
       title="Let’s build something together."
       className="max-w-[780px]"
     >
@@ -403,7 +407,7 @@ function ContactCar({ profile }: { profile: PortfolioData['profile'] }) {
         )}
         <div>
           <p className="font-display text-lg font-bold text-white">{profile.name}</p>
-          <p className="text-[15px] text-slate-400">Email is the fastest way to reach me. Code lives on GitHub.</p>
+          <p className="text-[15px] text-slate-300">Email is the fastest way to reach me. Code lives on GitHub.</p>
         </div>
       </div>
       <ul className="mt-6 grid gap-4 md:grid-cols-2">
@@ -413,7 +417,7 @@ function ContactCar({ profile }: { profile: PortfolioData['profile'] }) {
             className={`rounded-2xl border p-5 ${i === 0 ? 'border-cyan/40 bg-cyan/5' : 'border-white/8 bg-panel/40'}`}
           >
             <div className="flex items-center justify-between gap-3">
-              <h3 className="text-mono-caption text-slate-400">{t.label}</h3>
+              <h3 className="text-mono-caption text-slate-300">{t.label}</h3>
               {'copy' in t ? (
                 <button type="button" className={action} onClick={() => copy(t.id, t.copy)} aria-label={`Copy ${t.label}`}>
                   <CopyIcon className="size-3.5" />

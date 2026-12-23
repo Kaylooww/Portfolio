@@ -1,7 +1,9 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { PortfolioSchema, firstIssue, type PortfolioData } from '../data/schema';
 import { StorageError, downloadBlob, storageService, type Creds, type StorageService } from '../storage/storageService';
+import { reviewsService, type ReviewsService } from '../storage/reviewsService';
 import { SECTIONS, SectionEditor, type Section } from './Editors';
+import { ReviewModeration } from './ReviewModeration';
 
 // Lazy chunk: nothing here is downloaded or rendered until an Edit Mode trigger fires (docs/04).
 
@@ -12,6 +14,7 @@ type Props = {
   onPreview: (data: PortfolioData | null) => void;
   onClose: () => void;
   service?: StorageService;
+  reviews?: ReviewsService;
 };
 
 type Toast = { kind: 'ok' | 'error'; text: string };
@@ -26,12 +29,12 @@ const ghost = `${btn} border-slate-600 text-slate-100 hover:border-cyan`;
 const field =
   'w-full rounded-md border border-slate-600 bg-space px-3 py-2 text-sm text-white focus-visible:outline-2 focus-visible:outline-cyan';
 
-export default function EditMode({ live, onPreview, onClose, service = storageService }: Props) {
+export default function EditMode({ live, onPreview, onClose, service = storageService, reviews = reviewsService }: Props) {
   const [stage, setStage] = useState<'auth' | 'edit'>('auth');
   const [creds, setCreds] = useState<Creds | null>(null); // null = Offline Preview Mode
   const [base, setBase] = useState(live); // last fetched live JSON (Discard reverts to it)
   const [draft, setDraft] = useState(live);
-  const [section, setSection] = useState<Section>('Profile');
+  const [section, setSection] = useState<Section | 'Reviews'>('Profile');
   const [busy, setBusy] = useState(false);
   const [toast, setToast] = useState<Toast | null>(null);
   const [exiting, setExiting] = useState(false);
@@ -212,7 +215,7 @@ export default function EditMode({ live, onPreview, onClose, service = storageSe
         className="fixed top-14 right-0 bottom-0 z-50 flex w-full max-w-md flex-col border-l border-cyan/20 bg-panel/95 text-white backdrop-blur"
       >
         <nav aria-label="Editor sections" className="flex flex-wrap gap-1 border-b border-slate-700 p-2">
-          {SECTIONS.map((s) => (
+          {([...SECTIONS, 'Reviews'] as const).map((s) => (
             <button
               key={s}
               type="button"
@@ -225,7 +228,11 @@ export default function EditMode({ live, onPreview, onClose, service = storageSe
           ))}
         </nav>
         <div className="flex-1 overflow-y-auto overscroll-contain p-4">
-          <SectionEditor section={section} data={draft} onChange={setDraft} />
+          {section === 'Reviews' ? (
+            <ReviewModeration creds={creds} service={reviews} />
+          ) : (
+            <SectionEditor section={section} data={draft} onChange={setDraft} />
+          )}
         </div>
       </aside>
       {toastEl}

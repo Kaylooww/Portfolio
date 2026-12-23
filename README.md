@@ -1,10 +1,10 @@
 # Space Train Portfolio
 
 Personal portfolio of **Kyle Angelo C. Castro** ([@Kaylooww](https://github.com/Kaylooww)) —
-board a hovering five-car bullet train and ride through Education, Skills, Projects,
-Certifications & Awards, and Contact.
+board a hovering six-car bullet train and ride through Education, Skills, Projects,
+Certifications & Awards, Contact and Peer Reviews.
 
-- **No backend, no database:** content is a single `portfolio.json` in a GitHub Gist.
+- **No database:** content is a single `portfolio.json` in a GitHub Gist.
 - **Owner-only Edit Mode:** edit in the browser, publish with a GitHub token (`?edit=true`).
 - **Design:** [Figma — Space Train Portfolio](https://www.figma.com/design/iCdnEOd36NpBNhPt06Au7w).
 
