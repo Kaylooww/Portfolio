@@ -69,7 +69,7 @@ describe('cars render from data', () => {
     const lastLink = screen.getAllByRole('link').at(-1)!;
     expect(lastLink.compareDocumentPosition(img) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(img.parentElement).toBe(img.closest('article')); // not a side column
-    const back = screen.getByRole('button', { name: /All projects/ });
+    const back = screen.getByRole('button', { name: 'Back to all projects' });
     expect(back).toHaveFocus();
     fireEvent.keyDown(back, { key: 'Escape' });
     expect(onExit).not.toHaveBeenCalled(); // Esc closed the detail, not the train
@@ -128,7 +128,7 @@ describe('cars render from data', () => {
     const detail = screen.getByRole('article', { name: 'Philippine Startup Challenge XI' });
     expect(within(detail).getByText(/Top 25 finalists out of 243/)).toBeInTheDocument();
     expect(within(detail).getByText(/DICT ICT Industry Development Bureau/)).toBeInTheDocument();
-    const back = within(detail).getByRole('button', { name: /All certifications/ });
+    const back = within(detail).getByRole('button', { name: 'Back to all certifications' });
     expect(back).toHaveFocus();
     fireEvent.keyDown(back, { key: 'Escape' });
     expect(onExit).not.toHaveBeenCalled(); // Esc closed the detail, not the train

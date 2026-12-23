@@ -41,13 +41,15 @@ export const INITIAL_PORTFOLIO_DATA: PortfolioData = {
     },
   ],
   skills: [
-    { id: 'cat-1', category: 'Frontend', items: ['React', 'Next.js', 'Tailwind CSS', 'Vite', 'HTML5', 'CSS3'] },
+    { id: 'cat-5', category: 'Languages', items: ['C', 'C++', 'Java'] },
+    { id: 'cat-1', category: 'Frontend', items: ['React', 'Next.js', 'Tailwind CSS', 'Vite', 'HTML5', 'CSS3', 'JavaScript'] },
     {
       id: 'cat-2',
       category: 'Backend & Database',
       items: ['Python', 'Django', 'FastAPI', 'PHP', 'PostgreSQL', 'Supabase', 'MySQL'],
     },
     { id: 'cat-3', category: 'Mobile & Desktop', items: ['Java Swing', 'Android Studio'] },
+    { id: 'cat-6', category: 'Game Development', items: ['Unity', 'Godot'] },
     {
       id: 'cat-4',
       category: 'DevOps & Workflow',

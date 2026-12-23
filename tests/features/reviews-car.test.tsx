@@ -22,7 +22,7 @@ const fill = () => {
 
 it('shows approved reviews with initials when there is no photo', async () => {
   const { container } = render(<ReviewsCar owner="Kyle Castro" service={fake({ loadApproved: async () => [review(1, 'Alex Santos', true)] })} />);
-  expect(await screen.findByText('Note from Alex Santos')).toBeInTheDocument();
+  expect(await screen.findByText('“Note from Alex Santos”')).toBeInTheDocument();
   expect(screen.getByText('AS')).toBeInTheDocument();
   expect((await axe.run(container, { rules: { region: { enabled: false } } })).violations).toEqual([]);
 });

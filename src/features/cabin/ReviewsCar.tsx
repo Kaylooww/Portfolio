@@ -76,7 +76,7 @@ export function ReviewsCar({ owner, service = reviewsService }: { owner: string;
             <ul className="mt-6 grid gap-4 md:grid-cols-2">
               {reviews.map((r) => (
                 <li key={r.id} className="flex flex-col rounded-2xl border border-white/8 bg-panel/40 p-5">
-                  <p className="leading-7 break-words whitespace-pre-line text-slate-100">{r.message}</p>
+                  <blockquote className="leading-7 break-words whitespace-pre-line text-slate-100">{`“${r.message}”`}</blockquote>
                   <div className="mt-auto flex items-center gap-3 pt-5">
                     <Avatar name={r.name} photo={r.photo} />
                     <div className="min-w-0 text-sm break-words">

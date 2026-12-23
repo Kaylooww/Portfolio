@@ -131,7 +131,7 @@ test('peer review: submit with a photo, hidden until approved, then shown', asyn
 
     issues[0]!.labels.push({ name: 'approved' });
     await page.reload();
-    await expect(page.getByText('Calm under pressure.')).toBeVisible();
+    await expect(page.getByText('“Calm under pressure.”')).toBeVisible();
     await expect(page.locator('li img[src^="data:image/jpeg"]')).toBeVisible();
   } finally {
     globalThis.fetch = realFetch;
@@ -148,5 +148,22 @@ for (const [width, motion] of [[1440, 'no-preference'], [375, 'reduce']] as cons
     await expect(page.getByLabel(/Your name/)).toBeVisible();
     await expect(page).toHaveURL(/#car-06$/);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+  });
+}
+
+for (const width of [1440, 375]) {
+  test(`details open at the top and keep their back button on screen at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/#car-03');
+    const open = page.getByRole('button', { name: 'Details: Memoria' });
+    await open.click(); // the last card, so the page is scrolled down
+    await expect(page.getByRole('heading', { name: 'Memoria' })).toBeInViewport({ ratio: 1 });
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    const back = page.getByRole('button', { name: 'Back to all projects' });
+    await expect(back).toBeInViewport({ ratio: 1 });
+    await back.click();
+    await expect(open).toBeFocused();
+    await expect(open).toBeInViewport({ ratio: 1 });
   });
 }

@@ -32,7 +32,7 @@ tokens with `use_figma`, export the train SVG for `public/assets/`.
 
 - Project Live/Repo labels in frame 06 are placeholders — real URLs come from `portfolio.json`; with blank URLs no link is shown.
 - Exported art in `public/assets/`: `train.svg` (node `28:4413`), `cabin.svg` (`5:17`), `door.svg` (`5:404`, closed). The Figma canvas background rect was stripped; clip-path rects must stay.
-- Card header meta is computed from data: Education shows `COURSEWORK · 07` (Figma: `CIT-U · 3RD YEAR`), Skills shows the real tool count (21, same as Figma).
+- Card header meta is computed from data: Education shows `COURSEWORK · 07` (Figma: `CIT-U · 3RD YEAR`), Skills shows the real tool count (27; Figma: 21).
 - Car 02 shows skills as logo buttons that expand to the name on press, not text pills (owner request).
 - Hero location shows `profile.location` (no `UTC+8`); the right footer caption reads "Scroll ↓ or click the train".
 - Certification eyebrows are `<month year> · <kind>`, so the Cisco card reads `COURSEWORK` (Figma: `IT227G · COURSEWORK`).

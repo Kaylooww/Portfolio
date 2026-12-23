@@ -8,7 +8,7 @@ describe('PortfolioSchema', () => {
 
   it('has the Figma content: 5 sections worth of data', () => {
     expect(INITIAL_PORTFOLIO_DATA.projects).toHaveLength(7);
-    expect(INITIAL_PORTFOLIO_DATA.skills).toHaveLength(4);
+    expect(INITIAL_PORTFOLIO_DATA.skills).toHaveLength(6);
     expect(INITIAL_PORTFOLIO_DATA.certifications).toHaveLength(15);
   });
 

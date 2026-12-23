@@ -6,6 +6,7 @@ import { SkillIcons } from '../../components/ui/SkillIcons';
 import { TagList } from '../../components/ui/Tag';
 import type { PortfolioData } from '../../data/schema';
 import { formatMonth, pad2 } from '../../lib/format';
+import { BackButton } from './BackButton';
 import { ReviewsCar } from './ReviewsCar';
 
 /** The six cars, in train order (docs/02 §Section → car mapping). */
@@ -142,8 +143,6 @@ function ProjectsCar({ projects }: { projects: PortfolioData['projects'] }) {
 }
 
 function ProjectDetail({ project: p, n, onClose }: { project: PortfolioData['projects'][number]; n: number; onClose: () => void }) {
-  const back = useRef<HTMLButtonElement>(null);
-  useEffect(() => back.current?.focus(), []);
   const links = [
     ...(p.liveUrl ? [{ id: 'live', label: 'Live site', url: p.liveUrl }] : []),
     ...(p.repoUrl ? [{ id: 'repo', label: 'GitHub repo', url: p.repoUrl }] : []),
@@ -163,14 +162,7 @@ function ProjectDetail({ project: p, n, onClose }: { project: PortfolioData['pro
         }
       }}
     >
-      <button
-        ref={back}
-        type="button"
-        onClick={onClose}
-        className="min-h-6 rounded font-mono text-xs tracking-[0.12em] text-cyan uppercase hover:text-white focus-visible:outline-2 focus-visible:outline-cyan"
-      >
-        <span aria-hidden="true">← </span>All projects
-      </button>
+      <BackButton onClick={onClose}>Back to all projects</BackButton>
       <div className="mt-5">
           <div className="flex items-baseline gap-4 text-mono-label">
             <span className="text-cyan">P/{pad2(n)}</span>
@@ -309,8 +301,6 @@ function CertificateCard({ cert: c, onOpen }: { cert: Certificate; onOpen: () =>
 }
 
 function CertificateDetail({ cert: c, onClose }: { cert: Certificate; onClose: () => void }) {
-  const back = useRef<HTMLButtonElement>(null);
-  useEffect(() => back.current?.focus(), []);
   const file = c.pdfUrl || c.imageUrl;
   return (
     <article
@@ -324,15 +314,10 @@ function CertificateDetail({ cert: c, onClose }: { cert: Certificate; onClose: (
         }
       }}
     >
-      <button
-        ref={back}
-        type="button"
-        onClick={onClose}
-        className="mb-5 min-h-6 cursor-pointer rounded font-mono text-xs tracking-[0.12em] text-cyan uppercase hover:text-white focus-visible:outline-2 focus-visible:outline-cyan"
-      >
-        <span aria-hidden="true">← </span>All certifications
-      </button>
-      <CertificateMeta cert={c} />
+      <BackButton onClick={onClose}>Back to all certifications</BackButton>
+      <div className="mt-5">
+        <CertificateMeta cert={c} />
+      </div>
       <h3 id={`${c.id}-title`} className="mt-3 font-display text-[30px] leading-9 font-bold tracking-[-0.01em] text-white">
         {c.title}
       </h3>
@@ -400,9 +385,9 @@ function ContactCar({ profile }: { profile: PortfolioData['profile'] }) {
           <img
             src={profile.avatarUrl}
             alt={`Photo of ${profile.name}`}
-            width={80}
-            height={80}
-            className="size-20 shrink-0 rounded-full border border-cyan/30 object-cover object-top"
+            width={112}
+            height={112}
+            className="size-24 shrink-0 rounded-full border border-cyan/30 object-cover object-top md:size-28"
           />
         )}
         <div>
