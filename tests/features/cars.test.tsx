@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import axe from 'axe-core';
 import { INITIAL_PORTFOLIO_DATA } from '../../src/data/defaultData';
 import { Cabin } from '../../src/features/cabin/Cabin';
@@ -58,11 +58,85 @@ describe('cars render from data', () => {
     expect(screen.getByRole('button', { name: 'Details: PinPoint' })).toHaveFocus();
   });
 
-  it('sorts certifications newest first and labels them by month and kind', () => {
+  it('groups certifications under headings, newest first within each group', () => {
     render(<Cabin car={3} data={INITIAL_PORTFOLIO_DATA} onNavigate={noop} onExit={noop} />);
-    const titles = screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent);
-    expect(titles[0]).toMatch(/Future Forge/);
-    expect(screen.getByText('Oct 2026 · hackathon')).toBeInTheDocument();
+    const groups = screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent);
+    expect(groups).toEqual([
+      'Hackathons & Competition04',
+      'Web Development03',
+      'Programming03',
+      'Project Management04',
+      'Events & Research01',
+    ]);
+    const web = screen.getByRole('region', { name: 'Web Development' });
+    fireEvent.click(web.querySelector('summary')!);
+    expect(within(web).getAllByRole('heading', { level: 4 }).map((h) => h.textContent)).toEqual([
+      'Back-End Development',
+      'Front-End Web Development',
+      'Introduction to HTML',
+    ]);
+    expect(within(web).getByText('Oct 2026 · certification')).toBeInTheDocument();
+  });
+
+  it('collapses and expands each certification group on its own', () => {
+    render(<Cabin car={3} data={INITIAL_PORTFOLIO_DATA} onNavigate={noop} onExit={noop} />);
+    const group = (name: string) => screen.getByRole('region', { name }).querySelector('details')!;
+    expect(document.querySelectorAll('details[open]')).toHaveLength(0); // all start collapsed
+    fireEvent.click(group('Hackathons & Competition').querySelector('summary')!);
+    fireEvent.click(group('Programming').querySelector('summary')!);
+    expect(group('Programming').open).toBe(true);
+    expect(group('Hackathons & Competition').open).toBe(true);
+    fireEvent.click(group('Programming').querySelector('summary')!);
+    expect(group('Programming').open).toBe(false);
+  });
+
+  it('shows one description per card and everything else in the details view', () => {
+    const onExit = vi.fn();
+    render(<Cabin car={3} data={INITIAL_PORTFOLIO_DATA} onNavigate={noop} onExit={onExit} />);
+    const hacks = screen.getByRole('region', { name: 'Hackathons & Competition' });
+    fireEvent.click(hacks.querySelector('summary')!);
+    expect(within(hacks).getAllByRole('heading', { level: 4 }).map((h) => h.textContent)).toEqual([
+      'DS2 Hackathon',
+      'Malfunction Hackathon 2026',
+      'Philippine Startup Challenge XI',
+      'ALMA Future Forge Hackathon',
+    ]);
+    expect(within(hacks).getByText('Sep 2026 – Oct 2026 · competition')).toBeInTheDocument();
+    expect(within(hacks).getByText(/Built ARaL with Team Sidlak/)).toBeInTheDocument();
+    expect(within(hacks).queryByText(/Top 25 finalists out of 243/)).toBeNull();
+    expect(within(hacks).queryByRole('link')).toBeNull();
+
+    fireEvent.click(within(hacks).getByRole('button', { name: 'View details: Philippine Startup Challenge XI' }));
+    const detail = screen.getByRole('article', { name: 'Philippine Startup Challenge XI' });
+    expect(within(detail).getByText(/Top 25 finalists out of 243/)).toBeInTheDocument();
+    expect(within(detail).getByText(/DICT ICT Industry Development Bureau/)).toBeInTheDocument();
+    const back = within(detail).getByRole('button', { name: /All certifications/ });
+    expect(back).toHaveFocus();
+    fireEvent.keyDown(back, { key: 'Escape' });
+    expect(onExit).not.toHaveBeenCalled(); // Esc closed the detail, not the train
+    expect(hacks.querySelector('details')!.open).toBe(true); // the group is still expanded
+    expect(screen.getByRole('button', { name: 'View details: Philippine Startup Challenge XI' })).toHaveFocus();
+  });
+
+  it.each([
+    ['Events & Research', '13th Research Congress — Certificate of Participation', 'Open PDF', '/assets/certificates/research-congress.pdf'],
+    ['Hackathons & Competition', 'Malfunction Hackathon 2026', 'Open certificate', '/assets/certificates/malfunction-hackathon.webp'],
+  ])('opens the certificate file from the details view (%s)', async (group, title, link, href) => {
+    const { container } = render(<Cabin car={3} data={INITIAL_PORTFOLIO_DATA} onNavigate={noop} onExit={noop} />);
+    fireEvent.click(screen.getByRole('region', { name: group }).querySelector('summary')!);
+    fireEvent.click(screen.getByRole('button', { name: `View details: ${title}` }));
+    expect(screen.getByRole('img', { name: `Certificate: ${title}` })).toBeInTheDocument();
+    const file = screen.getByRole('link', { name: new RegExp(link) });
+    expect(file).toHaveAttribute('href', href);
+    expect(file).toHaveAttribute('target', '_blank');
+    await expectNoAxeViolations(container);
+  });
+
+  it('puts ungrouped certifications under "Other"', () => {
+    const data = structuredClone(INITIAL_PORTFOLIO_DATA);
+    data.certifications = [{ ...data.certifications[0]!, group: '' }];
+    render(<Cabin car={3} data={data} onNavigate={noop} onExit={noop} />);
+    expect(screen.getByRole('region', { name: 'Other' })).toBeInTheDocument();
   });
 
   it('copies the email address (without mailto:) and announces it', async () => {

@@ -72,22 +72,18 @@ this document. Phase 1 encodes it as a zod schema in `src/data/schema.ts`; the T
   ],
   "certifications": [
     {
-      "id": "cert-1",
-      "title": "Future Forge: The ALMA Hackathon",
-      "issuer": "Team Lukydizy — Global Education Center, Lahug, Cebu City",
+      "id": "cert-16",
+      "title": "Philippine Startup Challenge XI",
+      "issuer": "DICT ICT Industry Development Bureau · Cebu City, PH · Region VII",
       "date": "2026-10",
-      "kind": "hackathon",
-      "tags": ["Hackathon", "Team Lukydizy"],
-      "url": ""
-    },
-    {
-      "id": "cert-2",
-      "title": "Cisco Networking & Routing Coursework (IT227G)",
-      "issuer": "Cebu Institute of Technology – University",
-      "date": "",
-      "kind": "coursework",
-      "tags": ["Cisco", "Routing & Networking"],
-      "url": ""
+      "startDate": "2026-09",
+      "kind": "competition",
+      "group": "Hackathons & Competition",
+      "tags": ["Top 25 of 243", "Team Sidlak"],
+      "url": "",
+      "highlights": ["Selected among the Top 25 finalists out of 243 pitch ideas."],
+      "imageUrl": "",
+      "pdfUrl": ""
     }
   ],
   "experience": []
@@ -106,7 +102,7 @@ private, so it shows no GitHub link; add `repoUrl` once the repo is public. Live
 | `education` | 01 | coursework → tag pills |
 | `skills` | 02 | category → pill group |
 | `projects` | 03 | 3-column grid; `featured` gets the cyan highlight border; `category` is the card's corner label; Live/GitHub links render only when the URL is set; **Details →** opens an in-card view with `details`, `highlights`, tags and every link (`liveUrl`, `repoUrl`, then `links`). The three detail fields default to empty, so older data still loads |
-| `certifications` | 04 | timeline, sorted by `date` desc (undated last); `kind` ∈ award · hackathon · certification · coursework drives the dot colour (emerald for award/hackathon) |
+| `certifications` | 04 | grouped under `group` headings (in the order groups first appear; blank → "Other"), newest first inside each group (undated last); `kind` ∈ award · hackathon · competition · certification · coursework, emerald label for the first three. Groups collapse/expand; all start collapsed. `imageUrl` is the preview on the card and `pdfUrl` the file it opens (both in `public/assets/certificates/`); a preview image is used because the CSP blocks embedded PDFs. `startDate` turns the date into a range; cards show only the first `highlights` entry (else `issuer`), and "View details" shows everything. `group`, `startDate`, `imageUrl`, `pdfUrl` default to `""` and `highlights` to `[]`, no version bump. |
 | `profile.socials` + `profile.location` | 05 | quick-copy tiles |
 | `experience` | (spec only) | rendered under Car 04 if non-empty; no Figma frame yet |
 | `profile.name/handle/tagline/bio` | hero | top nav + headline |

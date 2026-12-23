@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { ExternalLink } from '../../components/ui/ExternalLink';
 import { GlassCard } from '../../components/ui/GlassCard';
-import { ArrowUpRight, CopyIcon } from '../../components/ui/icons';
+import { ArrowUpRight, ChevronRight, CopyIcon } from '../../components/ui/icons';
 import { TagList } from '../../components/ui/Tag';
 import type { PortfolioData } from '../../data/schema';
 import { formatMonth, pad2 } from '../../lib/format';
@@ -206,45 +206,150 @@ function ProjectDetail({ project: p, n, onClose }: { project: PortfolioData['pro
 }
 
 function CertificationsCar({ certifications }: { certifications: PortfolioData['certifications'] }) {
-  // Newest first; undated entries last ("YYYY-MM" sorts as text).
-  const items = [...certifications].sort((a, b) => (b.date || '0').localeCompare(a.date || '0'));
+  const [openId, setOpenId] = useState<string | null>(null);
+  const lastOpened = useRef<string | null>(null);
+  const listRef = useRef<HTMLDivElement>(null);
+  const selected = certifications.find((c) => c.id === openId);
+
+  // Back on the list: return focus to the card that was opened.
+  useEffect(() => {
+    if (openId === null && lastOpened.current) {
+      listRef.current?.querySelector<HTMLButtonElement>(`[data-cert="${lastOpened.current}"]`)?.focus();
+    }
+  }, [openId]);
+
+  const open = (id: string) => {
+    lastOpened.current = id;
+    setOpenId(id);
+  };
+
+  // Groups keep the order they first appear in the data; newest first inside each ("YYYY-MM" sorts as text).
+  const groups = new Map<string, PortfolioData['certifications']>();
+  for (const c of certifications) {
+    const g = c.group.trim() || 'Other';
+    groups.set(g, [...(groups.get(g) ?? []), c]);
+  }
   return (
     <GlassCard
       number="04"
       label="Certifications & Awards"
-      meta={`Records · ${pad2(items.length)}`}
+      meta={`Records · ${pad2(certifications.length)}`}
       title="Milestones on the line"
-      className="max-w-[780px]"
+      className="max-w-[880px]"
     >
-      <ol className="mt-6 space-y-5">
-        {items.map((c, i) => {
-          const win = c.kind === 'award' || c.kind === 'hackathon';
-          return (
-            <li key={c.id} className="grid grid-cols-[16px_1fr] gap-5">
-              <div className="relative flex justify-center" aria-hidden="true">
-                <span
-                  className={`mt-6 size-3 rounded-full ${win ? 'bg-emerald shadow-glow-emerald' : 'bg-cyan shadow-glow-cyan'}`}
-                />
-                {i < items.length - 1 && <span className="absolute top-11 -bottom-5 w-px bg-slate-600/60" />}
-              </div>
-              <div className="rounded-2xl border border-white/8 bg-panel/40 p-5">
-                <p className={`text-mono-label ${win ? 'text-emerald' : 'text-cyan'}`}>
-                  {[formatMonth(c.date), c.kind].filter(Boolean).join(' · ')}
-                </p>
-                <h3 className="mt-2 font-display text-xl font-medium text-white">{c.title}</h3>
-                {c.issuer && <p className="mt-2 text-[13px] text-slate-400">{c.issuer}</p>}
-                <TagList items={c.tags} className="mt-3" />
-                {c.url && (
-                  <p className="mt-4">
-                    <ExternalLink href={c.url}>View</ExternalLink>
-                  </p>
-                )}
-              </div>
-            </li>
-          );
-        })}
-      </ol>
+      {selected && <CertificateDetail cert={selected} onClose={() => setOpenId(null)} />}
+      {/* Hidden, not unmounted, so expanded groups are still expanded on the way back. */}
+      <div ref={listRef} hidden={!!selected} className="mt-6 space-y-4">
+        {[...groups].map(([group, items]) => (
+          <section key={group} aria-label={group}>
+            <details className="group">
+              <summary className="flex min-h-11 cursor-pointer list-none items-center gap-3 rounded border-b border-white/8 hover:border-cyan/60 focus-visible:outline-2 focus-visible:outline-cyan [&::-webkit-details-marker]:hidden">
+                <h3 className="flex items-baseline gap-3 text-mono-label text-cyan">
+                  {group}
+                  <span className="text-mono-caption text-slate-400">{pad2(items.length)}</span>
+                </h3>
+                <ChevronRight className="ml-auto size-4 text-cyan transition-transform group-open:rotate-90 motion-reduce:transition-none" />
+              </summary>
+              <ul className="mt-4 mb-4 grid gap-4 md:grid-cols-2">
+                {[...items]
+                  .sort((a, b) => (b.date || '0').localeCompare(a.date || '0'))
+                  .map((c) => (
+                    <CertificateCard key={c.id} cert={c} onOpen={() => open(c.id)} />
+                  ))}
+              </ul>
+            </details>
+          </section>
+        ))}
+      </div>
     </GlassCard>
+  );
+}
+
+type Certificate = PortfolioData['certifications'][number];
+
+function CertificateMeta({ cert: c }: { cert: Certificate }) {
+  const win = c.kind === 'award' || c.kind === 'hackathon' || c.kind === 'competition';
+  const dates = [c.startDate, c.date].map(formatMonth).filter(Boolean).join(' – ');
+  return <p className={`text-mono-label ${win ? 'text-emerald' : 'text-cyan'}`}>{[dates, c.kind].filter(Boolean).join(' · ')}</p>;
+}
+
+/** Preview, title and one description (the first highlight); everything else is in the detail view. */
+function CertificateCard({ cert: c, onOpen }: { cert: Certificate; onOpen: () => void }) {
+  return (
+    <li className="flex flex-col overflow-hidden rounded-2xl border border-white/8 bg-panel/40">
+      {c.imageUrl && (
+        // Mouse shortcut only: the "View details" button below is the one keyboard and screen readers use.
+        <button type="button" onClick={onOpen} tabIndex={-1} aria-hidden="true" className="block w-full cursor-pointer bg-black/30">
+          <img src={c.imageUrl} alt="" loading="lazy" className="aspect-[13/10] w-full object-contain" />
+        </button>
+      )}
+      <div className="flex grow flex-col items-start p-5">
+        <CertificateMeta cert={c} />
+        <h4 className="mt-2 font-display text-lg font-medium text-white">{c.title}</h4>
+        <p className="mt-2 line-clamp-3 text-sm leading-6 text-slate-300">{c.highlights[0] || c.issuer}</p>
+        <div className="mt-auto pt-4">
+          <button
+            type="button"
+            data-cert={c.id}
+            onClick={onOpen}
+            aria-label={`View details: ${c.title}`}
+            className="min-h-6 cursor-pointer rounded font-mono text-xs tracking-[0.12em] text-white uppercase hover:text-cyan focus-visible:outline-2 focus-visible:outline-cyan"
+          >
+            View details <span aria-hidden="true">→</span>
+          </button>
+        </div>
+      </div>
+    </li>
+  );
+}
+
+function CertificateDetail({ cert: c, onClose }: { cert: Certificate; onClose: () => void }) {
+  const back = useRef<HTMLButtonElement>(null);
+  useEffect(() => back.current?.focus(), []);
+  const file = c.pdfUrl || c.imageUrl;
+  return (
+    <article
+      className="mt-6"
+      aria-labelledby={`${c.id}-title`}
+      onKeyDown={(e) => {
+        // Esc closes the detail first; without this it would step off the train (Cabin).
+        if (e.key === 'Escape') {
+          e.stopPropagation();
+          onClose();
+        }
+      }}
+    >
+      <button
+        ref={back}
+        type="button"
+        onClick={onClose}
+        className="mb-5 min-h-6 cursor-pointer rounded font-mono text-xs tracking-[0.12em] text-cyan uppercase hover:text-white focus-visible:outline-2 focus-visible:outline-cyan"
+      >
+        <span aria-hidden="true">← </span>All certifications
+      </button>
+      <CertificateMeta cert={c} />
+      <h3 id={`${c.id}-title`} className="mt-3 font-display text-[30px] leading-9 font-bold tracking-[-0.01em] text-white">
+        {c.title}
+      </h3>
+      {c.issuer && <p className="mt-3 text-slate-400">{c.issuer}</p>}
+      {c.highlights.length > 0 && (
+        <ul className="mt-5 list-disc space-y-2 pl-5 leading-7 text-slate-300 marker:text-cyan">
+          {c.highlights.map((h) => (
+            <li key={h}>{h}</li>
+          ))}
+        </ul>
+      )}
+      <TagList items={c.tags} className="mt-5" />
+      {(file || c.url) && (
+        <p className="mt-6 flex flex-wrap gap-x-6 gap-y-3">
+          {file && <ExternalLink href={file}>{c.pdfUrl ? 'Open PDF' : 'Open certificate'}</ExternalLink>}
+          {c.url && <ExternalLink href={c.url}>{c.kind === 'certification' ? 'Verify' : 'View project'}</ExternalLink>}
+        </p>
+      )}
+      {c.imageUrl && (
+        <img src={c.imageUrl} alt={`Certificate: ${c.title}`} loading="lazy" className="mt-8 w-full rounded-2xl border border-white/10" />
+      )}
+    </article>
   );
 }
 

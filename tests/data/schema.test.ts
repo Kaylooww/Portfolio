@@ -9,7 +9,7 @@ describe('PortfolioSchema', () => {
   it('has the Figma content: 5 sections worth of data', () => {
     expect(INITIAL_PORTFOLIO_DATA.projects).toHaveLength(7);
     expect(INITIAL_PORTFOLIO_DATA.skills).toHaveLength(4);
-    expect(INITIAL_PORTFOLIO_DATA.certifications).toHaveLength(2);
+    expect(INITIAL_PORTFOLIO_DATA.certifications).toHaveLength(15);
   });
 
   it.each(['javascript:alert(1)', 'data:text/html,x', 'not a url', '//evil.example/x.png'])('rejects unsafe URL %s', (url) => {
@@ -23,9 +23,13 @@ describe('PortfolioSchema', () => {
     expect(isSafeUrl(url)).toBe(true);
   });
 
-  it('only points same-site images at files that exist in public/', () => {
-    const paths = [INITIAL_PORTFOLIO_DATA.profile.avatarUrl, ...INITIAL_PORTFOLIO_DATA.projects.map((p) => p.imageUrl)];
-    const files = Object.keys(import.meta.glob('/public/**/*.{webp,png,jpg,svg}')).map((f) => f.slice('/public'.length));
+  it('only points same-site images and PDFs at files that exist in public/', () => {
+    const paths = [
+      INITIAL_PORTFOLIO_DATA.profile.avatarUrl,
+      ...INITIAL_PORTFOLIO_DATA.projects.map((p) => p.imageUrl),
+      ...INITIAL_PORTFOLIO_DATA.certifications.flatMap((c) => [c.imageUrl, c.pdfUrl]),
+    ];
+    const files = Object.keys(import.meta.glob('/public/**/*.{webp,png,jpg,svg,pdf}')).map((f) => f.slice('/public'.length));
     for (const path of paths.filter((u) => u.startsWith('/'))) expect(files, path).toContain(path);
   });
 
@@ -34,6 +38,19 @@ describe('PortfolioSchema', () => {
     old.projects = old.projects.map(({ details: _d, highlights: _h, links: _l, ...p }) => p) as never;
     const result = PortfolioSchema.safeParse(old);
     expect(result.success && result.data.projects[0]).toMatchObject({ details: '', highlights: [], links: [] });
+  });
+
+  it('loads older certifications without a group, preview or PDF', () => {
+    const old = structuredClone(INITIAL_PORTFOLIO_DATA);
+    old.certifications = old.certifications.map(({ group: _g, imageUrl: _i, pdfUrl: _p, startDate: _s, highlights: _h, ...c }) => c) as never;
+    const result = PortfolioSchema.safeParse(old);
+    expect(result.success && result.data.certifications[0]).toMatchObject({ group: '', imageUrl: '', pdfUrl: '', startDate: '', highlights: [] });
+  });
+
+  it('rejects an unsafe certificate PDF link', () => {
+    const bad = structuredClone(INITIAL_PORTFOLIO_DATA);
+    bad.certifications[0]!.pdfUrl = 'javascript:alert(1)';
+    expect(PortfolioSchema.safeParse(bad).success).toBe(false);
   });
 
   it('rejects an unsafe extra project link', () => {

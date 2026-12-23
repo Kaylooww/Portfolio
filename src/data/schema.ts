@@ -64,9 +64,14 @@ export const PortfolioSchema = z.object({
       title: text.min(1),
       issuer: text,
       date: text, // "YYYY-MM" or "" when undated
-      kind: z.enum(['award', 'hackathon', 'certification', 'coursework']),
+      startDate: text.default(''), // "YYYY-MM", only when it ran over several months
+      kind: z.enum(['award', 'hackathon', 'competition', 'certification', 'coursework']),
+      group: text.default(''), // Car 04 heading, e.g. "Web Development"; '' → "Other"
       tags: tags.default([]),
       url: safeUrl,
+      highlights: tags.default([]),
+      imageUrl: safeUrl.default(''), // preview of the certificate
+      pdfUrl: safeUrl.default(''),
     }),
   ),
   experience: z

@@ -185,7 +185,7 @@ function List<T extends { id: string }>({
   );
 }
 
-const KINDS = ['award', 'hackathon', 'certification', 'coursework'] as const;
+const KINDS = ['award', 'hackathon', 'competition', 'certification', 'coursework'] as const;
 
 export const SECTIONS = ['Profile', 'Education', 'Skills', 'Projects', 'Certifications', 'Experience'] as const;
 export type Section = (typeof SECTIONS)[number];
@@ -292,14 +292,16 @@ export function SectionEditor({ section, data, onChange }: { section: Section; d
           onChange={set('certifications')}
           prefix="cert"
           noun="Certification"
-          blank={() => ({ title: '', issuer: '', date: '', kind: 'certification' as const, tags: [], url: '' })}
+          blank={() => ({ title: '', issuer: '', date: '', startDate: '', kind: 'certification' as const, group: '', tags: [], url: '', highlights: [], imageUrl: '', pdfUrl: '' })}
           title={(c) => c.title}
         >
           {(c, setC) => (
             <>
               <Text label="Title" value={c.title} onChange={(title) => setC({ ...c, title })} />
               <Text label="Issuer" value={c.issuer} onChange={(issuer) => setC({ ...c, issuer })} />
+              <Text label="Group (heading in Car 04)" value={c.group} onChange={(group) => setC({ ...c, group })} />
               <Text label="Date (YYYY-MM, blank if undated)" value={c.date} onChange={(date) => setC({ ...c, date })} />
+              <Text label="Start date (YYYY-MM, only for a date range)" value={c.startDate} onChange={(startDate) => setC({ ...c, startDate })} />
               <Field label="Kind">
                 {(id) => (
                   <select id={id} className={input} value={c.kind} onChange={(e) => setC({ ...c, kind: e.target.value as (typeof KINDS)[number] })}>
@@ -313,6 +315,9 @@ export function SectionEditor({ section, data, onChange }: { section: Section; d
               </Field>
               <Tags label="Tags" addLabel="Add tag" items={c.tags} onChange={(tags) => setC({ ...c, tags })} />
               <Text label="Link" url value={c.url} onChange={(url) => setC({ ...c, url })} />
+              <Tags label="Highlights (the first is the card description)" addLabel="Add a highlight bullet" items={c.highlights} onChange={(highlights) => setC({ ...c, highlights })} />
+              <Text label="Preview image URL" url value={c.imageUrl} onChange={(imageUrl) => setC({ ...c, imageUrl })} />
+              <Text label="PDF URL" url value={c.pdfUrl} onChange={(pdfUrl) => setC({ ...c, pdfUrl })} />
             </>
           )}
         </List>
