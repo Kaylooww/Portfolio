@@ -11,11 +11,14 @@ const secondary =
 const field =
   'w-full rounded-xl border border-slate-500 bg-space/70 px-4 py-3 text-base text-white placeholder:text-slate-400 focus-visible:outline-2 focus-visible:outline-cyan';
 
+/** Shareable link that opens the review form directly: kylecastro.vercel.app/#review */
+export const REVIEW_HASH = '#review';
+
 const errorText = (e: unknown) => (e instanceof Error ? e.message : 'Something went wrong. Please try again.');
 
 /** Car 06: approved peer reviews, and a form whose submissions stay hidden until the owner approves them (docs/09). */
 export function ReviewsCar({ owner, service = reviewsService }: { owner: string; service?: ReviewsService }) {
-  const [view, setView] = useState<'list' | 'form' | 'sent'>('list');
+  const [view, setView] = useState<'list' | 'form' | 'sent'>(() => (service.open && window.location.hash === REVIEW_HASH ? 'form' : 'list'));
   const [reviews, setReviews] = useState<Review[] | null>(null);
   const [error, setError] = useState('');
   const add = useRef<HTMLButtonElement>(null);

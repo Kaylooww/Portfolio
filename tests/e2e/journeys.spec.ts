@@ -137,3 +137,16 @@ test('peer review: submit with a photo, hidden until approved, then shown', asyn
     globalThis.fetch = realFetch;
   }
 });
+
+for (const [width, motion] of [[1440, 'no-preference'], [375, 'reduce']] as const) {
+  test(`front page invite opens the review form at ${width}px (${motion === 'reduce' ? '2D' : '3D'})`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 850 });
+    await page.emulateMedia({ reducedMotion: motion });
+    await page.route('**/api/reviews', (route) => route.fulfill({ json: { reviews: [] } }));
+    await page.goto('/');
+    await page.getByRole('link', { name: 'Leave me a review' }).click({ timeout: 20_000 });
+    await expect(page.getByLabel(/Your name/)).toBeVisible();
+    await expect(page).toHaveURL(/#car-06$/);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+  });
+}

@@ -135,6 +135,7 @@ describe('keyboard, wheel and deep links', () => {
     expect(carFromHash('#car-01')).toBe(0);
     expect(carFromHash('#car-05')).toBe(4);
     expect(carFromHash('#car-06')).toBe(5);
+    expect(carFromHash('#review')).toBe(5);
     expect(carFromHash('#car-07')).toBeNull();
     expect(carFromHash('#car-3')).toBeNull();
     expect(carFromHash('')).toBeNull();

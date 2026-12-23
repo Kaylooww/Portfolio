@@ -5,7 +5,12 @@ Car 06 shows peer reviews you approved. Until step 3 is done it says "Reviews op
 How it works: a visitor submits the form → `api/reviews.js` (a Vercel function) files it as an issue in your
 **private** repo → you add the label `approved` → the review appears on the site within a few minutes.
 
-## 1. Create the private repo
+## Inviting people
+
+- The front page has a **Leave me a review** button (hidden while reviews are closed).
+- Send teammates `https://kylecastro.vercel.app/#review`: it opens the form directly.
+
+## 1. Create the private repo (done 2026-12-23: `Kaylooww/portfolio-reviews`)
 
 GitHub → New repository → name it `portfolio-reviews`, **Private**, with a README. Then Issues → Labels →
 New label → `approved` (exact spelling, lowercase).
@@ -13,6 +18,9 @@ New label → `approved` (exact spelling, lowercase).
 ## 2. Create the server token
 
 GitHub → Settings → Developer settings → Fine-grained tokens → Generate new token:
+
+[Pre-filled link](https://github.com/settings/personal-access-tokens/new?name=portfolio-reviews-server&description=Peer+reviews+on+my+portfolio&target_name=Kaylooww&expires_in=366&issues=write)
+(you still pick the repository yourself):
 
 - Repository access: **Only select repositories** → `portfolio-reviews`.
 - Repository permissions → **Issues: Read and write**. Nothing else.

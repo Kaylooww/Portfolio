@@ -18,6 +18,8 @@ type Props = {
   onEditRequest?: () => void;
   /** Counts shown on the profile card, taken from the same data as the cars. */
   facts?: { label: string; value: number }[];
+  /** Link to the review form; undefined while reviews are closed. */
+  reviewHref?: string;
 };
 
 const KC_FLIGHT_MS = 900;
@@ -45,7 +47,7 @@ function BoardButton({ onBoard, className }: { onBoard: () => void; className: s
 }
 
 /** White exterior hero (Figma frames 02, 02a intro, 02b float, 02c boarding, 02d exiting). */
-export function Hero({ profile, onBoard, entry = 'none', world = null, onEditRequest, facts = [] }: Props) {
+export function Hero({ profile, onBoard, entry = 'none', world = null, onEditRequest, facts = [], reviewHref }: Props) {
   const [reduced] = useState(reducedMotion);
   const root = useRef<HTMLDivElement>(null);
   const stage = useRef<HTMLDivElement>(null);
@@ -173,12 +175,27 @@ export function Hero({ profile, onBoard, entry = 'none', world = null, onEditReq
               <span className="rounded-md bg-ink px-2 py-1 font-mono text-xs tracking-wider text-white">{profile.handle}</span>
             )}
           </p>
-          {profile.location && (
-            <p className="hidden items-center gap-2 rounded-pill border border-mist bg-white px-4 py-2.5 text-sm font-medium sm:flex">
-              <span aria-hidden="true" className="size-2 rounded-full bg-emerald" />
-              {profile.location}
-            </p>
-          )}
+          <div className="flex shrink-0 items-center gap-3">
+            {profile.location && (
+              <p className="hidden items-center gap-2 rounded-pill border border-mist bg-white px-4 py-2.5 text-sm font-medium sm:flex">
+                <span aria-hidden="true" className="size-2 rounded-full bg-emerald" />
+                {profile.location}
+              </p>
+            )}
+            {reviewHref && (
+              <a
+                href={reviewHref}
+                onClick={(e) => {
+                  if (e.ctrlKey || e.metaKey || e.shiftKey) return; // new tab/window as usual
+                  e.preventDefault();
+                  window.location.replace(reviewHref); // same page, without a stray Back step
+                }}
+                className="pointer-events-auto flex min-h-11 items-center rounded-pill bg-ink px-4 text-sm font-medium text-white hover:bg-steel focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan"
+              >
+                Leave me a review
+              </a>
+            )}
+          </div>
         </div>
         <div className="mt-5 h-px bg-mist" />
       </header>

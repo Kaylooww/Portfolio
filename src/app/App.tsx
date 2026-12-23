@@ -2,11 +2,13 @@ import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { Cabin } from '../features/cabin/Cabin';
 import { CARS } from '../features/cabin/cars';
 import { Hero, type HeroEntry } from '../features/hero/Hero';
+import { REVIEW_HASH } from '../features/cabin/ReviewsCar';
 import { Loader } from '../features/loader/Loader';
 import type { World } from '../features/world/World';
 import { pad2 } from '../lib/format';
 import { reducedMotion } from '../lib/motion';
 import type { PortfolioData } from '../data/schema';
+import { reviewsService } from '../storage/reviewsService';
 import { useStoredPortfolio } from '../storage/useStoredPortfolio';
 
 // Owner-only editor: its own chunk, fetched only after a trigger, so visitors never download or render it (docs/04).
@@ -14,8 +16,9 @@ const EditMode = lazy(() => import('../edit-mode/EditMode'));
 
 type View = { scene: 'loading' } | { scene: 'hero'; entry: HeroEntry } | { scene: 'cabin'; car: number };
 
-/** "#car-03" → 2; anything else → null. */
+/** "#car-03" → 2; "#review" → the reviews car, which then opens its form; anything else → null. */
 export function carFromHash(hash: string): number | null {
+  if (hash === REVIEW_HASH) return CARS.length - 1;
   const match = /^#car-0([1-9])$/.exec(hash);
   const car = match ? Number(match[1]) - 1 : -1;
   return car >= 0 && car < CARS.length ? car : null;
@@ -112,6 +115,7 @@ export default function App() {
           world={world}
           onBoard={() => setView({ scene: 'cabin', car: 0 })}
           onEditRequest={openEditor}
+          reviewHref={reviewsService.open ? REVIEW_HASH : undefined}
           facts={[
             { label: 'projects', value: data.projects.length },
             { label: 'skills', value: data.skills.reduce((n, c) => n + c.items.length, 0) },

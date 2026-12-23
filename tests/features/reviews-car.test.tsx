@@ -74,3 +74,13 @@ it('lets the owner approve, hide and reject in Edit Mode', async () => {
   fireEvent.click(alex.getByRole('button', { name: 'Reject' }));
   await waitFor(() => expect(screen.queryByRole('article', { name: 'Review from Alex Santos' })).toBeNull());
 });
+
+it('opens straight on the form from the shared #review link, but only while reviews are open', () => {
+  window.history.replaceState(null, '', '/#review');
+  const { unmount } = render(<ReviewsCar owner="Kyle Castro" service={fake()} />);
+  expect(screen.getByLabelText(/Your name/)).toBeInTheDocument();
+  unmount();
+  render(<ReviewsCar owner="Kyle Castro" service={fake({ open: false })} />);
+  expect(screen.queryByLabelText(/Your name/)).toBeNull();
+  window.history.replaceState(null, '', '/');
+});
