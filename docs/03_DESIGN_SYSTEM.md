@@ -56,6 +56,7 @@ Radii: card 24, pill 999. Spacing scale: 8 / 16 / 24 / 32.
 | Figma component | React (`src/…`) | Variants / props |
 |---|---|---|
 | Tag | `components/ui/Tag` | label |
+| — (owner request, not in Figma) | `components/ui/SkillIcons` | collapsed logo / expanded logo + name |
 | HUD Badge | `features/dock/HudBadge` | label, status dot |
 | Button / Step Outside | `features/dock/StepOutsideButton` | — |
 | Button / Audio Toggle | `features/dock/AudioToggle` | on/off |

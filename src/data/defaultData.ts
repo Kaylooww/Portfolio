@@ -18,9 +18,9 @@ export const INITIAL_PORTFOLIO_DATA: PortfolioData = {
     avatarUrl: '/assets/profile.webp',
     resumeUrl: '',
     socials: [
-      { id: 'soc-1', platform: 'Email', url: 'mailto:kyleangelo.castro@cit.edu' },
+      { id: 'soc-1', platform: 'Email', url: 'mailto:kaylocastro1@gmail.com' },
       { id: 'soc-2', platform: 'GitHub', url: 'https://github.com/Kaylooww' },
-      { id: 'soc-3', platform: 'Live Portfolio', url: 'https://kyleangelocastro.vercel.app' },
+      { id: 'soc-3', platform: 'Live Portfolio', url: 'https://kylecastro.vercel.app' },
     ],
   },
   education: [
@@ -41,7 +41,7 @@ export const INITIAL_PORTFOLIO_DATA: PortfolioData = {
     },
   ],
   skills: [
-    { id: 'cat-1', category: 'Frontend', items: ['React', 'Next.js', 'Tailwind CSS', 'Vite', 'HTML5/CSS3'] },
+    { id: 'cat-1', category: 'Frontend', items: ['React', 'Next.js', 'Tailwind CSS', 'Vite', 'HTML5', 'CSS3'] },
     {
       id: 'cat-2',
       category: 'Backend & Database',
@@ -206,7 +206,7 @@ export const INITIAL_PORTFOLIO_DATA: PortfolioData = {
         'Learners scan real equipment or place a full-scale 3D model, follow guided procedures, practise troubleshooting, and take assessments mapped to TESDA units of competency.',
         'Scoped the first Skills Pack to Computer Systems Servicing NC II, priced as institutional SaaS at ₱350 per learner per year.',
       ],
-      imageUrl: '',
+      imageUrl: '/assets/certificates/startup-challenge.webp',
       pdfUrl: '',
     },
     {

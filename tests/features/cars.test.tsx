@@ -14,6 +14,24 @@ async function expectNoAxeViolations(container: HTMLElement) {
 }
 
 describe('cars render from data', () => {
+  it('shows skills as named icon buttons that expand to their text, each on its own', () => {
+    const data = structuredClone(INITIAL_PORTFOLIO_DATA);
+    data.skills[0]!.items.push('Zig'); // no logo on file
+    render(<Cabin car={1} data={data} onNavigate={noop} onExit={noop} />);
+    for (const name of INITIAL_PORTFOLIO_DATA.skills.flatMap((s) => s.items)) {
+      const button = screen.getByRole('button', { name });
+      expect(button).toHaveAttribute('aria-expanded', 'false');
+      expect(button.querySelector('svg path')).toBeInTheDocument();
+    }
+    expect(screen.getByRole('button', { name: 'Zig' }).querySelector('svg')).toBeNull();
+    const react = screen.getByRole('button', { name: 'React' });
+    fireEvent.click(react);
+    fireEvent.click(screen.getByRole('button', { name: 'Vite' }));
+    expect(react).toHaveAttribute('aria-expanded', 'true');
+    fireEvent.click(react);
+    expect(react).toHaveAttribute('aria-expanded', 'false');
+  });
+
   it('shows project links only when a URL is set, opening safely in a new tab', () => {
     const data = structuredClone(INITIAL_PORTFOLIO_DATA);
     data.projects = data.projects.slice(0, 2).map((p) => ({ ...p, liveUrl: '', repoUrl: '' }));
@@ -144,7 +162,7 @@ describe('cars render from data', () => {
     Object.assign(navigator, { clipboard: { writeText } });
     render(<Cabin car={4} data={INITIAL_PORTFOLIO_DATA} onNavigate={noop} onExit={noop} />);
     await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Copy Email' })));
-    expect(writeText).toHaveBeenCalledWith('kyleangelo.castro@cit.edu');
+    expect(writeText).toHaveBeenCalledWith('kaylocastro1@gmail.com');
     expect(screen.getByText('Copied to clipboard')).toBeInTheDocument();
   });
 

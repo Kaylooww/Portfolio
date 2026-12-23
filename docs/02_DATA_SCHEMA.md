@@ -30,9 +30,9 @@ this document. Phase 1 encodes it as a zod schema in `src/data/schema.ts`; the T
     "avatarUrl": "/assets/profile.webp",
     "resumeUrl": "",
     "socials": [
-      { "id": "soc-1", "platform": "Email", "url": "mailto:kyleangelo.castro@cit.edu" },
+      { "id": "soc-1", "platform": "Email", "url": "mailto:kaylocastro1@gmail.com" },
       { "id": "soc-2", "platform": "GitHub", "url": "https://github.com/Kaylooww" },
-      { "id": "soc-3", "platform": "Portfolio", "url": "https://kyleangelocastro.vercel.app" }
+      { "id": "soc-3", "platform": "Portfolio", "url": "https://kylecastro.vercel.app" }
     ]
   },
   "education": [
@@ -49,7 +49,7 @@ this document. Phase 1 encodes it as a zod schema in `src/data/schema.ts`; the T
     }
   ],
   "skills": [
-    { "id": "cat-1", "category": "Frontend", "items": ["React", "Next.js", "Tailwind CSS", "Vite", "HTML5/CSS3"] },
+    { "id": "cat-1", "category": "Frontend", "items": ["React", "Next.js", "Tailwind CSS", "Vite", "HTML5", "CSS3"] },
     { "id": "cat-2", "category": "Backend & Database", "items": ["Python", "Django", "FastAPI", "PHP", "PostgreSQL", "Supabase", "MySQL"] },
     { "id": "cat-3", "category": "Mobile & Desktop", "items": ["Java Swing", "Android Studio"] },
     { "id": "cat-4", "category": "DevOps & Workflow", "items": ["Git", "GitHub", "Vercel", "Render", "Claude Code CLI", "Aseprite"] }
@@ -100,7 +100,7 @@ private, so it shows no GitHub link; add `repoUrl` once the repo is public. Live
 | JSON key | Car | Notes |
 |---|---|---|
 | `education` | 01 | coursework → tag pills |
-| `skills` | 02 | category → pill group |
+| `skills` | 02 | category → row of logo buttons that expand to the name (logos: `src/components/ui/brandLogos.ts`; no logo → first two letters) |
 | `projects` | 03 | 3-column grid; `featured` gets the cyan highlight border; `category` is the card's corner label; Live/GitHub links render only when the URL is set; **Details →** opens an in-card view with `details`, `highlights`, tags and every link (`liveUrl`, `repoUrl`, then `links`). The three detail fields default to empty, so older data still loads |
 | `certifications` | 04 | grouped under `group` headings (in the order groups first appear; blank → "Other"), newest first inside each group (undated last); `kind` ∈ award · hackathon · competition · certification · coursework, emerald label for the first three. Groups collapse/expand; all start collapsed. `imageUrl` is the preview on the card and `pdfUrl` the file it opens (both in `public/assets/certificates/`); a preview image is used because the CSP blocks embedded PDFs. `startDate` turns the date into a range; cards show only the first `highlights` entry (else `issuer`), and "View details" shows everything. `group`, `startDate`, `imageUrl`, `pdfUrl` default to `""` and `highlights` to `[]`, no version bump. |
 | `profile.socials` + `profile.location` | 05 | quick-copy tiles |

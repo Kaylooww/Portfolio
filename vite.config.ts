@@ -5,6 +5,7 @@ import tailwindcss from '@tailwindcss/vite';
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
+  build: { assetsInlineLimit: 0 }, // an inlined data: font is blocked by the CSP's font-src 'self' (docs/04)
   test: {
     environment: 'jsdom',
     globals: true,

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ExternalLink } from '../../components/ui/ExternalLink';
 import { GlassCard } from '../../components/ui/GlassCard';
 import { ArrowUpRight, ChevronRight, CopyIcon } from '../../components/ui/icons';
+import { SkillIcons } from '../../components/ui/SkillIcons';
 import { TagList } from '../../components/ui/Tag';
 import type { PortfolioData } from '../../data/schema';
 import { formatMonth, pad2 } from '../../lib/format';
@@ -69,7 +70,7 @@ function SkillsCar({ skills }: { skills: PortfolioData['skills'] }) {
               <h3 className="text-mono-label text-violet">{s.category}</h3>
               <p className="mt-1 text-mono-caption text-slate-400 normal-case">{pad2(s.items.length)} items</p>
             </div>
-            <TagList items={s.items} />
+            <SkillIcons items={s.items} />
           </div>
         ))}
       </div>
