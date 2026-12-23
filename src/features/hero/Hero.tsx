@@ -200,7 +200,8 @@ export function Hero({ profile, onBoard, entry = 'none', world = null, onEditReq
         <div className="mt-5 h-px bg-mist" />
       </header>
 
-      <main data-fade className={`${wrap} pt-10`}>
+      {/* From lg up the profile card moves to the free space right of the text, above the train. */}
+      <main data-fade className={`${wrap} pt-10 lg:grid lg:grid-cols-[400px_1fr] lg:gap-x-16`}>
         <p className="text-mono-label text-slate-500">Developer portfolio — {profile.role}</p>
         <h1 className="mt-3 max-w-[320px] font-display text-[44px] leading-[50px] font-bold tracking-[-0.02em] text-balance">
           {profile.tagline}
@@ -259,31 +260,31 @@ function ProfileCard({ profile, facts }: { profile: PortfolioData['profile']; fa
   return (
     <section
       aria-label="Profile summary"
-      className="mt-6 flex max-w-[400px] items-center gap-4 rounded-2xl border border-mist bg-white/90 p-4 shadow-depth-light backdrop-blur-sm"
+      className="mt-6 flex max-w-[400px] items-center gap-4 rounded-2xl border border-mist bg-white/90 p-4 shadow-depth-light backdrop-blur-sm lg:col-start-2 lg:row-span-4 lg:row-start-1 lg:mt-0 lg:max-w-none lg:gap-6 lg:self-start lg:justify-self-start lg:p-6"
     >
       {profile.avatarUrl && (
         <img
           src={profile.avatarUrl}
           alt={`Photo of ${profile.name}`}
-          width={72}
-          height={72}
-          className="size-[72px] shrink-0 rounded-full border border-mist object-cover object-top"
+          width={136}
+          height={136}
+          className="size-[72px] shrink-0 rounded-full border border-mist object-cover object-top lg:size-[136px]"
         />
       )}
       <div className="min-w-0">
-        <p className="font-display text-base font-bold">{profile.name}</p>
-        <p className="text-sm text-slate-600">{profile.role}</p>
+        <p className="font-display text-base font-bold lg:text-2xl">{profile.name}</p>
+        <p className="text-sm text-slate-600 lg:text-base">{profile.role}</p>
         {profile.availableForWork && (
-          <p className="mt-1 flex items-center gap-1.5 text-xs font-medium text-emerald-700">
+          <p className="mt-1 flex items-center gap-1.5 text-xs font-medium text-emerald-700 lg:text-sm">
             <span aria-hidden="true" className="size-1.5 rounded-full bg-emerald" />
             Available for work
           </p>
         )}
         {facts.length > 0 && (
-          <ul className="mt-2 flex flex-wrap gap-x-3 gap-y-1 font-mono text-[11px] tracking-[0.08em] text-slate-600 uppercase">
+          <ul className="mt-2 flex flex-wrap gap-x-3 gap-y-1 font-mono text-[11px] tracking-[0.08em] text-slate-600 uppercase lg:mt-3 lg:gap-x-5">
             {facts.map((f) => (
               <li key={f.label}>
-                <span className="font-bold text-ink">{f.value}</span> {f.label}
+                <span className="font-bold text-ink lg:block lg:text-2xl lg:leading-7">{f.value}</span> {f.label}
               </li>
             ))}
           </ul>
