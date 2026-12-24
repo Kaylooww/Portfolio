@@ -55,15 +55,23 @@ describe('cars render from data', () => {
     expect(react).toHaveAttribute('aria-expanded', 'false');
   });
 
+  it('hides the résumé button when there is no résumé', () => {
+    const data = structuredClone(INITIAL_PORTFOLIO_DATA);
+    data.profile.resumeUrl = '';
+    render(<Cabin car={0} data={data} onNavigate={noop} onExit={noop} />);
+    expect(screen.getByText('Hi, I’m Kyle.')).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /résumé/i })).toBeNull();
+  });
+
   it('groups projects by year, latest first, keeping the order of the data inside a year', () => {
     const { unmount } = render(<Cabin car={3} data={INITIAL_PORTFOLIO_DATA} onNavigate={noop} onExit={noop} />);
     const shown = () =>
       screen.getAllByRole('region').map((s) => [s.getAttribute('aria-label'), ...within(s).getAllByRole('heading', { level: 4 }).map((h) => h.textContent)]);
     expect(shown()).toEqual([
-      ['2026', 'A.I.M.S — Air In My Street', 'Memoria', 'WhAtEvErTsIs', 'Structura', 'PinPoint', 'Rot', 'Alloca'],
+      ['2026', 'A.I.M.S — Air In My Street', 'Memoria', 'OmniRead', 'WhAtEvErTsIs', 'Structura', 'PinPoint', 'Rot', 'Alloca'],
       ['2025', 'Akhai'],
     ]);
-    expect(screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent)).toEqual(['2026 07 projects', '2025 01 project']);
+    expect(screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent)).toEqual(['2026 08 projects', '2025 01 project']);
     unmount();
     const data = structuredClone(INITIAL_PORTFOLIO_DATA);
     data.projects = ['', '2025', '2027'].map((year, i) => ({ ...data.projects[0]!, id: `p${i}`, title: `T${i}`, year }));

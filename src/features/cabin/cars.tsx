@@ -58,6 +58,14 @@ function AboutCar({ profile: p }: { profile: PortfolioData['profile'] }) {
         <div>
           <p className="text-lg leading-8 whitespace-pre-line text-slate-200">{p.about}</p>
           <TagList items={facts} className="mt-6" />
+          {p.resumeUrl && (
+            <ExternalLink
+              href={p.resumeUrl}
+              className="mt-6 flex min-h-11 w-fit items-center gap-2 rounded-pill bg-cyan px-5 text-sm font-bold text-space hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan"
+            >
+              View résumé
+            </ExternalLink>
+          )}
         </div>
       </div>
     </GlassCard>

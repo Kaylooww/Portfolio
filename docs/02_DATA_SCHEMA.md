@@ -10,6 +10,7 @@ this document. Phase 1 encodes it as a zod schema in `src/data/schema.ts`; the T
 - Every list item has a stable string `id` (`proj-…`, `cat-…`). Reorder changes array order, never ids.
 - URLs are validated as `http(s):`, `mailto:` or a same-site path like `/assets/profile.webp` (not `//host`) — no `javascript:` (XSS guard, docs/04).
 - `profile.avatarUrl` is the owner's photo, shown on the hero profile card and in Cars 01 and 06.
+- `profile.resumeUrl` opens from the hero's "Résumé" button and Car 01's "View résumé" (blank hides both). To update it, replace the PDF in `public/assets/`.
 - `profile.about` (Car 01 text; a blank line starts a new paragraph) and `education[].period` (e.g. `2022 – 2024`) default to `""`, so older files still validate — no version bump.
 - Optional sections (`experience`) render nothing when empty; cars that would be empty are hidden from the dock.
 - `meta.lastUpdated` is set by `publish()`, not by the editor UI.
@@ -30,7 +31,7 @@ this document. Phase 1 encodes it as a zod schema in `src/data/schema.ts`; the T
     "location": "Cebu City, Philippines",
     "availableForWork": true,
     "avatarUrl": "/assets/profile.webp",
-    "resumeUrl": "",
+    "resumeUrl": "/assets/Kyle-Angelo-Castro-Resume.pdf",
     "socials": [
       { "id": "soc-1", "platform": "Email", "url": "mailto:kaylocastro1@gmail.com" },
       { "id": "soc-2", "platform": "GitHub", "url": "https://github.com/Kaylooww" },
@@ -93,7 +94,7 @@ this document. Phase 1 encodes it as a zod schema in `src/data/schema.ts`; the T
 }
 ```
 
-The full default project list (2026: A.I.M.S, Memoria, WhAtEvErTsIs, Structura, PinPoint, Rot, Alloca; 2025: Akhai)
+The full default project list (2026: A.I.M.S, Memoria, OmniRead, WhAtEvErTsIs, Structura, PinPoint, Rot, Alloca; 2025: Akhai)
 lives in `src/data/defaultData.ts`, written from each GitHub repo's README (Akhai has none: from its code). Structura's repo is
 private, so it shows no GitHub link; add `repoUrl` once the repo is public. Live sites: `alloca-v2.vercel.app` and
 `structura-lukydizy.vercel.app/sign-in` (the repo homepage settings still point at old, deleted deployments). Screenshots live in `public/assets/projects/` (≤960 px WebP) and show in the Details view.

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ARCH_GRID } from '../../components/ui/archGrid';
+import { ExternalLink } from '../../components/ui/ExternalLink';
 import type { PortfolioData } from '../../data/schema';
 import { isTyping, pageScrolls, play, reducedMotion, stopAnimations } from '../../lib/motion';
 import { EMBLEM_ANCHOR, KcEmblem } from '../loader/KcEmblem';
@@ -32,6 +33,10 @@ const easeInOutCubic = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2
 // Boarding door centre in the 1440×900 Figma frame: (906, 499). Every zoom scales the stage around it.
 const DOOR = { left: '62.92%', top: '55.44%' };
 
+const PILL =
+  'pointer-events-auto flex min-h-11 items-center rounded-pill font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan';
+const SECONDARY = 'border border-slate-400 bg-white/90 px-4 text-[14px] text-ink hover:border-ink sm:px-5';
+
 /** Goes straight into a car by its hash, skipping the boarding ride. */
 function JumpLink({ href, className, children }: { href: string; className: string; children: string }) {
   return (
@@ -42,7 +47,7 @@ function JumpLink({ href, className, children }: { href: string; className: stri
         e.preventDefault();
         window.location.replace(href); // same page, without a stray Back step
       }}
-      className={`pointer-events-auto flex min-h-11 items-center rounded-pill font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan ${className}`}
+      className={`${PILL} ${className}`}
     >
       {children}
     </a>
@@ -183,6 +188,14 @@ export function Hero({ profile, onBoard, entry = 'none', world = null, onEditReq
     return () => window.removeEventListener('wheel', onWheel);
   }, [board]);
 
+  // Top bar on large screens, where a third button would wrap or cover the train; with the other buttons below that.
+  const resume = (show: string) =>
+    profile.resumeUrl && (
+      <ExternalLink href={profile.resumeUrl} className={`${PILL} ${SECONDARY} gap-1.5 ${show}`}>
+        Résumé
+      </ExternalLink>
+    );
+
   const wrap = 'pointer-events-none relative z-10 mx-auto w-full max-w-[1280px] px-6 md:px-10 xl:px-0';
   return (
     <div ref={root} className={`relative flex min-h-dvh flex-col overflow-hidden text-ink ${world ? '' : 'bg-white'}`} style={world ? undefined : ARCH_GRID}>
@@ -201,6 +214,7 @@ export function Hero({ profile, onBoard, entry = 'none', world = null, onEditReq
                 {profile.location}
               </p>
             )}
+            {resume('max-lg:hidden')}
             {reviewHref && (
               <JumpLink href={reviewHref} className="bg-ink px-4 text-sm text-white hover:bg-steel">
                 Leave me a review
@@ -222,10 +236,11 @@ export function Hero({ profile, onBoard, entry = 'none', world = null, onEditReq
         <div className="mt-8 flex flex-wrap items-center gap-2 sm:gap-3">
           {world && <BoardButton onBoard={() => void board()} className="flex" />}
           {projectsHref && (
-            <JumpLink href={projectsHref} className="border border-slate-400 bg-white/90 px-4 text-[14px] text-ink hover:border-ink sm:px-5">
+            <JumpLink href={projectsHref} className={SECONDARY}>
               View projects
             </JumpLink>
           )}
+          {resume('lg:hidden')}
         </div>
       </main>
 

@@ -185,7 +185,11 @@ for (const [width, motion] of [[1440, 'no-preference'], [390, 'no-preference'], 
     await page.setViewportSize({ width, height: 850 });
     await page.emulateMedia({ reducedMotion: motion });
     await page.goto('/');
-    await page.getByRole('link', { name: 'View projects' }).click({ timeout: 20_000 });
+    const resume = page.getByRole('link', { name: /Résumé/ });
+    await expect(resume).toBeVisible({ timeout: 20_000 });
+    const pdf = await page.request.get((await resume.getAttribute('href'))!);
+    expect(pdf.headers()['content-type']).toContain('application/pdf');
+    await page.getByRole('link', { name: 'View projects' }).click();
     await expect(page.getByRole('heading', { name: 'Alloca' })).toBeVisible();
     await expect(page).toHaveURL(/#car-04$/);
     await expect(page.getByText('My role').first()).toBeVisible();

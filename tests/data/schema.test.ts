@@ -7,7 +7,7 @@ describe('PortfolioSchema', () => {
   });
 
   it('has the Figma content: 5 sections worth of data', () => {
-    expect(INITIAL_PORTFOLIO_DATA.projects).toHaveLength(8);
+    expect(INITIAL_PORTFOLIO_DATA.projects).toHaveLength(9);
     expect(INITIAL_PORTFOLIO_DATA.skills).toHaveLength(6);
     expect(INITIAL_PORTFOLIO_DATA.certifications).toHaveLength(15);
   });
@@ -26,6 +26,7 @@ describe('PortfolioSchema', () => {
   it('only points same-site images and PDFs at files that exist in public/', () => {
     const paths = [
       INITIAL_PORTFOLIO_DATA.profile.avatarUrl,
+      INITIAL_PORTFOLIO_DATA.profile.resumeUrl,
       ...INITIAL_PORTFOLIO_DATA.projects.map((p) => p.imageUrl),
       ...INITIAL_PORTFOLIO_DATA.certifications.flatMap((c) => [c.imageUrl, c.pdfUrl]),
     ];

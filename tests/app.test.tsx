@@ -69,6 +69,16 @@ describe('scenes', () => {
     expect(screen.getByRole('button', { name: 'Next car' })).toBeDisabled();
   });
 
+  it('opens the résumé from the front page and from About Me', async () => {
+    await startAtHero();
+    for (const cv of screen.getAllByRole('link', { name: /Résumé/ })) {
+      expect(cv).toHaveAttribute('href', '/assets/Kyle-Angelo-Castro-Resume.pdf');
+      expect(cv).toHaveAttribute('target', '_blank');
+    }
+    fireEvent.click(screen.getAllByRole('button', { name: /click train to board/i })[0]!);
+    expect(await screen.findByRole('link', { name: /View résumé/ })).toHaveAttribute('href', '/assets/Kyle-Angelo-Castro-Resume.pdf');
+  });
+
   it('jumps from the front page straight to the projects', async () => {
     await startAtHero();
     fireEvent.click(screen.getByRole('link', { name: 'View projects' }));
