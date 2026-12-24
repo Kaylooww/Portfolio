@@ -90,8 +90,8 @@ The zoom containers are the hero stage (origin = boarding door, 62.92% 55.44%) a
 
 ### 3D world (Phase 4, default when WebGL is on and motion is allowed)
 
-The train's outer shell follows Figma (frame 02's projection model, rebuilt in `world/skin.ts`); the doors,
-cabin interiors and space follow the owner's three.js prototype.
+The train's outer shell follows Figma (frame 02's projection model, rebuilt in `world/skin.ts`); the camera
+moves and sliding doors follow the owner's three.js prototype.
 `features/world/World.ts` owns the camera; the DOM UI (cards, dock, HUD) stays in React on top.
 
 | Moment | 3D spec |
@@ -103,3 +103,13 @@ cabin interiors and space follow the owner's three.js prototype.
 | Hero framing | frame 02's camera plus its lens (focal 1299 px at 1440×900, look point at 972, 464) via a view offset; portrait puts the look point at 72% height |
 
 Camera moves run on real elapsed time so they stay in step with the DOM; scenery steps are capped.
+
+**Cabins** (`world/interior.ts`): a dark night-train lounge. Facing seats with a lamp-lit wood table at every window,
+smoked-glass luggage racks, rounded windows, a glass roof, a wave-pattern (seigaiha) runner. Each car's accent colours its
+light lines, seats and runner; the warm lamps and reading lights are the same everywhere. Light lines skip tone mapping so
+they keep the exact accent. The last car ends in a rear window with a sunset. Geometry is merged per material and shared by
+all cars; keep furniture outside |x| 0.7, the camera's path (tested).
+
+**Space** (`world/space.ts`): nebula sky baked once into a texture, streaming stars and light trails animated in shaders, and
+one planet per car (`WORLDS`, tones matched to the car's accent) that sweeps past while walking between cars. Phones get half
+the stars and a smaller sky.

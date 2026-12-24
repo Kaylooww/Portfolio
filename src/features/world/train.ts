@@ -1,7 +1,6 @@
-// The hovering seven-car train: cabin interiors from the owner's three.js prototype, outer shell from Figma (skin.ts).
+// The hovering seven-car train: doors and gangways here, cabins in interior.ts, outer shell from Figma (skin.ts).
 import {
   BoxGeometry,
-  DoubleSide,
   Group,
   Mesh,
   MeshBasicMaterial,
@@ -23,6 +22,7 @@ import {
   CEILING_Y,
   LOCO_CENTER_Z,
 } from './constants';
+import { Batch, buildInterior } from './interior';
 import { buildSkin } from './skin';
 import { kcBadgeTexture, overheadSignTexture } from './textures';
 
@@ -42,7 +42,7 @@ export type Train = {
   segments: { group: Group; index: number }[];
   /** Outer shell, shown while the camera is outside. */
   skin: Object3D[];
-  /** Cabin interiors (cars 01–07 and their gangways), shown while the camera is inside. */
+  /** Cabin interiors (cars 01–07 and their gangways), shown while the camera is near them; userData.z is their place. */
   cabins: Object3D[];
   highlightMats: MeshStandardMaterial[];
   clickable: Mesh[];
@@ -64,14 +64,12 @@ export function buildTrain(labels: readonly string[]): Train {
   const glow = (color: number, emissive: number, emissiveIntensity: number) =>
     new MeshStandardMaterial({ color, emissive, emissiveIntensity, roughness: 0.15 });
 
-  const hullWhite = std(0xf8fafc, 0.26, 0.18);
   const hullSilver = std(0xe2e8f0, 0.42, 0.24);
   const darkTrim = std(0x0f172a, 0.76, 0.26);
   const headlightGlow = glow(0x38bdf8, 0x0284c7, 1.25);
   const doorHighlight = glow(0x0284c7, 0x0284c7, 0.95);
-  const windowGlass = new MeshPhysicalMaterial({ color: 0x0ea5e9, transparent: true, opacity: 0.26, roughness: 0.08, metalness: 0.1, side: DoubleSide });
-  const floor = std(0x0b1224, 0.72, 0.32);
-  const carpet = std(0x131c36, 0.2, 0.85);
+  const interior = buildInterior();
+  const { wall, ceiling, trim, steel, dark, floor } = interior.materials;
 
   const box = (w: number, h: number, d: number, mat: Material, x = 0, y = 0, z = 0, parent?: Group, hit = false) => {
     const m = new Mesh(new BoxGeometry(w, h, d), mat);
@@ -82,28 +80,34 @@ export function buildTrain(labels: readonly string[]): Train {
   };
 
   // Twin-leaf pocket door in a bulkhead wall; leaves slide from x = ±0.28 (closed) to ±0.86 (open).
-  const bulkhead = (z: number, targetCar: number, title: string, accent: string, open: boolean) => {
+  const bulkhead = (z: number, targetCar: number, title: string, open: boolean) => {
     const g = new Group();
     g.position.z = z;
-    const frame = std(0x0f172a, 0.75, 0.28);
-    const pocket = std(0x1e293b, 0.55, 0.35);
-    const leafMat = std(0x162036, 0.65, 0.25);
-    const viewport = new MeshPhysicalMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.32, roughness: 0.1 });
+    const accent = CAR_ACCENTS[targetCar] ?? 0x38bdf8;
+    const viewport = new MeshPhysicalMaterial({ color: 0x9cc9f5, transparent: true, opacity: 0.2, roughness: 0.1 });
     const seam = new MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x38bdf8, emissiveIntensity: 1.2, roughness: 0.2 });
-    for (const xc of [-1.025, 1.025]) {
-      for (const zs of [-0.08, 0.08]) box(0.95, 2.24, 0.06, pocket, xc, 1.12, zs, g);
-      box(0.05, 2.24, 0.22, frame, xc > 0 ? 1.475 : -1.475, 1.12, 0, g);
-      box(0.04, 2.22, 0.24, frame, xc > 0 ? 0.56 : -0.56, 1.11, 0, g);
+    const b = new Batch<'pocket' | 'trim' | 'glow'>();
+    for (const side of [-1, 1]) {
+      for (const zs of [-0.08, 0.08]) b.box('pocket', 0.95, 2.24, 0.06, side * 1.025, 1.12, zs);
+      b.box('trim', 0.05, 2.24, 0.22, side * 1.475, 1.12, 0);
+      b.box('trim', 0.03, 2.22, 0.24, side * 0.565, 1.11, 0);
+      b.box('glow', 0.012, 2.16, 0.012, side * 0.59, 1.08, 0.114); // a light line in the next car's colour frames the way through
+      b.box('trim', 0.7, 0.012, 0.012, side * 1.02, 0.95, 0.112);
     }
-    box(3, 0.7, 0.24, pocket, 0, 2.55, 0, g);
-    const sign = new Mesh(new PlaneGeometry(1.42, 0.36), new MeshBasicMaterial({ map: overheadSignTexture(targetCar, title, accent) }));
+    b.box('pocket', 3, 0.7, 0.24, 0, 2.55, 0);
+    b.box('glow', 1.192, 0.012, 0.012, 0, 2.166, 0.126);
+    const looks = { pocket: dark, trim: steel, glow: interior.light(accent) };
+    for (const [part, geo] of b.merge()) g.add(new Mesh(geo, looks[part]));
+    const sign = new Mesh(new PlaneGeometry(1.42, 0.36), new MeshBasicMaterial({ map: overheadSignTexture(targetCar, title, css(accent)) }));
     sign.position.set(0, 2.54, 0.125);
     g.add(sign);
     const leaf = (side: -1 | 1) => {
       const lg = new Group();
       lg.position.set(0.28 * side, 1.09, 0);
-      box(0.56, 2.18, 0.08, leafMat, 0, 0, 0, lg);
-      box(0.22, 0.78, 0.095, viewport, 0.04 * side, 0.22, 0, lg);
+      box(0.56, 2.18, 0.08, dark, 0, 0, 0, lg);
+      box(0.26, 0.82, 0.088, trim, 0.04 * side, 0.22, 0, lg);
+      box(0.22, 0.78, 0.092, darkTrim, 0.04 * side, 0.22, 0, lg);
+      box(0.22, 0.78, 0.098, viewport, 0.04 * side, 0.22, 0, lg);
       box(0.025, 2.14, 0.1, seam, -0.268 * side, 0, 0, lg);
       g.add(lg);
       return lg;
@@ -118,18 +122,27 @@ export function buildTrain(labels: readonly string[]): Train {
     return door;
   };
 
+  const enclose = (o: Object3D, z: number) => {
+    o.userData.z = z;
+    cabins.push(o);
+  };
+
   const gangway = (zMid: number) => {
     const g = new Group();
     g.position.z = zMid;
-    box(2.2, 0.14, CAR_GAP + 0.34, floor, 0, -0.07, 0, g);
-    box(2.2, 0.16, CAR_GAP + 0.34, darkTrim, 0, 2.5, 0, g, true);
-    for (const x of [-1.06, 1.06]) box(0.1, 2.5, CAR_GAP + 0.34, darkTrim, x, 1.25, 0, g, true);
-    for (const z of [-0.36, 0, 0.36]) {
-      box(2.26, 0.12, 0.07, darkTrim, 0, 2.52, z, g);
-      for (const x of [-1.1, 1.1]) box(0.08, 2.56, 0.07, darkTrim, x, 1.26, z, g);
+    const D = CAR_GAP + 0.34;
+    const b = new Batch<'floor' | 'dark' | 'trim'>();
+    b.box('floor', 2.2, 0.14, D, 0, -0.07, 0);
+    b.box('dark', 2.2, 0.16, D, 0, 2.5, 0);
+    for (const x of [-1.06, 1.06]) b.box('dark', 0.1, 2.5, D, x, 1.25, 0);
+    for (const z of [-0.54, -0.36, -0.18, 0, 0.18, 0.36, 0.54]) {
+      b.box('trim', 2.1, 0.05, 0.05, 0, 2.41, z);
+      for (const x of [-1, 1]) b.box('trim', 0.05, 2.4, 0.05, x, 1.2, z);
     }
+    const looks = { floor, dark, trim: steel };
+    for (const [part, geo] of b.merge()) g.add(new Mesh(geo, looks[part]));
     group.add(g);
-    cabins.push(g);
+    enclose(g, zMid);
   };
 
   // 1. Locomotive vestibule (z −4.5…+2.0) behind the boarding door; its nose is the Figma shell.
@@ -138,17 +151,18 @@ export function buildTrain(labels: readonly string[]): Train {
   segments.push({ group: loco, index: 0 });
   const vest = new Group(); // hidden with the cabins: it reaches past car 01's shell into the gangway
   loco.add(vest);
-  cabins.push(vest);
+  enclose(vest, LOCO_CENTER_Z);
+  const plain = std(wall.color.getHex(), wall.metalness, wall.roughness); // the car walls' finish without their panel map
   box(3.16, 0.5, 6.5, darkTrim, 0, -0.25, -1.25, vest);
-  box(0.1, CEILING_Y, 6.5, hullWhite, -1.55, CEILING_Y / 2, -1.25, vest, true);
-  box(0.1, CEILING_Y, 2.72, hullWhite, 1.55, CEILING_Y / 2, -3.14, vest, true);
-  box(0.1, CEILING_Y, 2.62, hullWhite, 1.55, CEILING_Y / 2, 0.69, vest, true);
-  box(0.1, 0.7, 1.16, hullWhite, 1.55, 2.55, BOARDING_DOOR_LOCAL_Z, vest, true);
+  box(0.1, CEILING_Y, 6.5, plain, -1.55, CEILING_Y / 2, -1.25, vest, true);
+  box(0.1, CEILING_Y, 2.72, plain, 1.55, CEILING_Y / 2, -3.14, vest, true);
+  box(0.1, CEILING_Y, 2.62, plain, 1.55, CEILING_Y / 2, 0.69, vest, true);
+  box(0.1, 0.7, 1.16, plain, 1.55, 2.55, BOARDING_DOOR_LOCAL_Z, vest, true);
   box(0.1, 0.04, 1.16, darkTrim, 1.55, 0.02, BOARDING_DOOR_LOCAL_Z, vest, true);
   box(0.04, 2.24, 1.25, darkTrim, 1.47, 1.12, -2.38, vest);
-  box(CAR_WIDTH, 0.24, 6.5, hullWhite, 0, CEILING_Y + 0.12, -1.25, vest, true);
+  box(CAR_WIDTH, 0.24, 6.5, ceiling, 0, CEILING_Y + 0.12, -1.25, vest, true);
   box(3.1, 0.1, 6.5, floor, 0, -0.05, -1.25, vest);
-  vest.add(bulkhead(-4.4, 0, labels[0] ?? '', css(CAR_ACCENTS[0] ?? 0x38bdf8), true).group);
+  vest.add(bulkhead(-4.4, 0, labels[0] ?? '', true).group);
 
   // 2. Boarding door in the shell's flank: a dark reveal back to the cabin wall; the leaf slides aft into a pocket.
   const boardingGroup = new Group();
@@ -175,47 +189,25 @@ export function buildTrain(labels: readonly string[]): Train {
   clickable.push(...skin.clickable);
   gangway(5.6);
 
-  // 3. Seven passenger cars with panoramic windows, lounge seats and sliding bulkhead doors.
+  // 3. Seven passenger cars, joined by sliding bulkhead doors; the last one ends in a rear window.
   CAR_CENTERS_Z.forEach((zc, i) => {
-    const accentHex = CAR_ACCENTS[i] ?? 0x38bdf8;
-    const accent = new MeshStandardMaterial({ color: accentHex, emissive: accentHex, emissiveIntensity: 0.95, roughness: 0.2 });
-    const car = new Group();
+    const car = interior.car(i);
     car.position.z = zc;
     segments.push({ group: car, index: i + 1 });
-    box(3.16, 0.5, CAR_LENGTH, darkTrim, 0, -0.25, 0, car);
-    box(3.1, 0.1, CAR_LENGTH, floor, 0, -0.05, 0, car);
-    box(1.32, 0.015, CAR_LENGTH - 0.3, carpet, 0, 0.008, 0, car);
-    for (const x of [-0.68, 0.68]) box(0.04, 0.02, CAR_LENGTH - 0.4, accent, x, 0.01, 0, car);
-    box(CAR_WIDTH, 0.24, CAR_LENGTH + 0.06, hullWhite, 0, CEILING_Y + 0.12, 0, car, true);
-    box(0.54, 0.05, CAR_LENGTH - 0.8, accent, 0, CEILING_Y - 0.025, 0, car);
-    for (const x of [-1.55, 1.55]) {
-      box(0.1, 0.92, CAR_LENGTH, hullWhite, x, 0.46, 0, car, true);
-      box(0.1, 0.56, CAR_LENGTH, hullWhite, x, 2.62, 0, car, true);
-      box(0.11, 0.08, CAR_LENGTH, accent, x, 0.94, 0, car);
-      for (const z of [-4.75, -1.6, 1.6, 4.75]) box(0.1, 1.38, 0.46, hullWhite, x, 1.65, z, car, true);
-      const glass = new Mesh(new PlaneGeometry(CAR_LENGTH - 0.5, 1.36), windowGlass);
-      glass.rotation.y = Math.PI / 2;
-      glass.position.set(x, 1.65, 0);
-      car.add(glass);
-      clickable.push(glass);
-    }
-    for (const x of [-1.14, 1.14])
-      for (const z of [-2.35, 2.35]) {
-        box(0.54, 0.36, 1.35, darkTrim, x, 0.18, z, car);
-        box(0.56, 0.04, 1.38, accent, x, 0.37, z, car);
-      }
-    car.add(bulkhead(4.85, i, labels[i] ?? '', css(accentHex), true).group);
+    for (const o of car.children) if (o instanceof Mesh && ['wall', 'ceiling', 'sheen'].includes(o.name)) clickable.push(o);
+    car.add(bulkhead(4.85, i, labels[i] ?? '', true).group);
     if (i < CAR_CENTERS_Z.length - 1) {
-      const next = CAR_ACCENTS[i + 1] ?? 0x38bdf8;
-      const door = bulkhead(-4.85, i + 1, labels[i + 1] ?? '', css(next), false);
+      const door = bulkhead(-4.85, i + 1, labels[i + 1] ?? '', false);
       door.worldZ = zc - 4.85;
       car.add(door.group);
       doors.push(door);
     } else {
-      box(3.1, CEILING_Y, 0.16, hullWhite, 0, CEILING_Y / 2, -4.9, car, true);
+      const rear = interior.rearWall();
+      rear.position.z = -4.96;
+      car.add(rear);
     }
     group.add(car);
-    cabins.push(car);
+    enclose(car, zc);
     if (i < CAR_CENTERS_Z.length - 1) gangway(zc - CAR_LENGTH / 2 - CAR_GAP / 2);
   });
 

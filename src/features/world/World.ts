@@ -26,6 +26,7 @@ import {
   BOARDING_DOOR_WORLD_Z,
   CAR_ACCENTS,
   CAR_CENTERS_Z,
+  CAR_PITCH,
   DOOR_CLOSEUP_CAM,
   DOOR_CLOSEUP_LOOK,
   EYE_HEIGHT_Y,
@@ -37,8 +38,9 @@ import {
   carCamZ,
 } from './constants';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
-import { buildExterior, buildSpace } from './environment';
+import { buildExterior } from './environment';
 import { SKIN_HALF_WIDTH } from './skin';
+import { buildSpace } from './space';
 import { buildTrain } from './train';
 
 type Mode = 'door' | 'sweep' | 'front' | 'boarding' | 'interior' | 'transit' | 'exiting';
@@ -74,9 +76,11 @@ export class World {
   private train;
   private exterior;
   private space;
-  private lights: PointLight[] = [];
+  /** Accent light of the nearest cars. Three are enough: nobody sees further, and each one costs every pixel. */
+  private lights = [0, 1, 2].map(() => new PointLight(0xffffff, 0, 18, 1));
   private ambient = new AmbientLight(0xffffff, 0.88 * Math.PI);
   private sun = new DirectionalLight(0xffffff, 0.95 * Math.PI);
+  private rim = new DirectionalLight(0x38bdf8, 0.45 * Math.PI);
   private bg = new Color(WHITE);
   private fog = new FogExp2(WHITE, 0.011);
   private mode: Mode = 'door';
@@ -103,26 +107,25 @@ export class World {
 
     // Studio lighting. three ≥ r155 lights are physical, so the prototype's r128 values are scaled by π.
     this.sun.position.set(22, 36, 30);
-    const rim = new DirectionalLight(0x38bdf8, 0.45 * Math.PI);
-    rim.position.set(-22, 14, -20);
-    this.scene.add(this.ambient, this.sun, rim);
-    CAR_CENTERS_Z.forEach((z, i) => {
-      const light = new PointLight(CAR_ACCENTS[i] ?? 0x38bdf8, 0.2 * Math.PI, 18, 1);
-      light.position.set(0, 2.45, z);
-      this.lights.push(light);
-      this.scene.add(light);
-    });
+    this.rim.position.set(-22, 14, -20);
+    this.scene.add(this.ambient, this.sun, this.rim, ...this.lights);
 
     this.exterior = buildExterior();
-    this.space = buildSpace();
+    this.space = buildSpace(this.renderer, window.innerWidth < 768);
     this.train = buildTrain(labels);
-    // A soft studio reflection for the outer shell only (the cabins keep their own lighting).
+    // A soft studio reflection: full strength on the outer shell, a hint on the cabins' metal, floor and glass.
     const pmrem = new PMREMGenerator(this.renderer);
     const studio = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-    for (const part of this.train.skin)
-      part.traverse((o) => {
-        if (o instanceof Mesh && o.material instanceof MeshStandardMaterial) o.material.envMap = studio;
-      });
+    const reflect = (parts: Object3D[], strength: number) => {
+      for (const part of parts)
+        part.traverse((o) => {
+          if (!(o instanceof Mesh && o.material instanceof MeshStandardMaterial)) return;
+          o.material.envMap = studio;
+          o.material.envMapIntensity = strength;
+        });
+    };
+    reflect(this.train.cabins, 0.4);
+    reflect(this.train.skin, 1);
     pmrem.dispose();
     this.train.boarding.badge.visible = false; // appears when the loader's logo docks onto it
     this.scene.add(this.exterior.group, this.space.group, this.train.group);
@@ -222,6 +225,7 @@ export class World {
         mat.dispose();
       });
     });
+    this.space.dispose();
     this.renderer.dispose();
   }
 
@@ -251,13 +255,27 @@ export class World {
     this.bg.lerpColors(new Color(WHITE), new Color(SPACE), t);
     this.fog.color.copy(this.bg);
     this.fog.density = 0.011 * (1 - t) + 0.0038 * t;
-    this.lights.forEach((l) => (l.intensity = (0.2 + t * 0.85) * Math.PI));
+    this.lights.forEach((l) => (l.intensity = (0.2 + t * 1.1) * Math.PI));
     // Studio light dims inside so the cabin reads dark, lit by its own accent strips.
     this.ambient.intensity = MathUtils.lerp(0.88, 0.22, t) * Math.PI;
-    this.sun.intensity = MathUtils.lerp(0.95, 0.25, t) * Math.PI;
+    this.sun.intensity = MathUtils.lerp(0.95, 0.16, t) * Math.PI;
+    this.rim.intensity = MathUtils.lerp(0.45, 0.2, t) * Math.PI;
+    this.space.setFade(MathUtils.smoothstep(t, 0.45, 0.95));
     const inside = t > 0.45;
     this.space.group.visible = inside;
     this.exterior.group.visible = !inside;
+  }
+
+  /** Hands the accent lights to the three cars around z; each light serves every third car, so none jumps while in view. */
+  private lightCars(z: number) {
+    const at = MathUtils.clamp(Math.round(-z / CAR_PITCH), 0, CAR_CENTERS_Z.length - 1);
+    for (const car of [at - 1, at, at + 1]) {
+      const zc = CAR_CENTERS_Z[car];
+      if (zc === undefined) continue;
+      const light = this.lights[car % 3]!;
+      light.position.set(0, 1.9, zc);
+      light.color.set(CAR_ACCENTS[car] ?? 0x38bdf8).lerp(PALE, 0.4); // tinted, not coloured, so fabric and wood keep their own hue
+    }
   }
 
   private heroCam() {
@@ -308,7 +326,7 @@ export class World {
       tr.boarding.badge.scale.setScalar(1 + Math.sin(this.badgePulse * Math.PI) * 0.18);
     }
 
-    // Scenery rushing past: wind outside, stars/warp/planet seen from the cabin.
+    // Scenery rushing past: wind outside; space.ts streams the view from the cabin.
     if (this.exterior.group.visible) {
       for (const s of this.exterior.wind.children) if ((s.position.z -= s.userData.speed * dt) < -85) s.position.z = 55;
       const p = this.exterior.particles.geometry.attributes.position!;
@@ -318,18 +336,6 @@ export class World {
       }
       p.needsUpdate = true;
     }
-    if (this.space.group.visible) {
-      const p = this.space.stars.geometry.attributes.position!;
-      for (let i = 0; i < p.count; i++) {
-        const z = p.getZ(i) - 38 * dt;
-        p.setZ(i, z < -190 ? 130 : z);
-      }
-      p.needsUpdate = true;
-      for (const s of this.space.warp.children) if ((s.position.z -= s.userData.speed * dt) < -125) s.position.z = 55;
-      const planet = this.space.planet;
-      planet.rotation.y += dt * 0.08;
-      if ((planet.position.z -= 2.2 * dt) < -130) planet.position.z = 65;
-    }
 
     this.stepCamera(realDt, t); // camera moves run on real time so they stay in step with the DOM UI
     this.applyLens();
@@ -337,7 +343,12 @@ export class World {
     // Outside: the Figma shell. Once the camera is through the hull: the cabins (they'd poke through the shell).
     const outside = Math.abs(this.camera.position.x) > SKIN_HALF_WIDTH - 0.05;
     for (const o of tr.skin) o.visible = outside;
-    for (const o of tr.cabins) o.visible = !outside;
+    // Standing in a car, the closed doors hide everything beyond the next one, so skip drawing it.
+    const reach = this.mode === 'interior' ? CAR_PITCH * 1.7 : Infinity;
+    const { z } = this.camera.position;
+    for (const o of tr.cabins) o.visible = !outside && Math.abs(o.userData.z - z) < reach;
+    this.lightCars(z);
+    if (this.space.group.visible) this.space.update(this.camera, dt, this.renderer.domElement.height);
     this.renderer.render(this.scene, this.camera);
   };
 
@@ -533,5 +544,6 @@ export class World {
   }
 }
 
+const PALE = new Color(0xf1f5ff);
 const CYAN = new Color(0x38bdf8);
 const EMERALD = new Color(0x34d399);

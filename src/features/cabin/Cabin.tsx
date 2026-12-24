@@ -165,7 +165,10 @@ export function Cabin({ car, data, onNavigate, onExit, world = null }: Props) {
       </header>
 
       {next && (
-        <p role="status" className={`fixed inset-x-0 z-20 px-4 text-center text-mono-label text-emerald ${world ? 'top-[13%]' : 'top-[19.5%]'}`}>
+        <p
+          role="status"
+          className={`fixed left-1/2 z-20 w-max max-w-[calc(100vw-2rem)] -translate-x-1/2 rounded-pill border border-emerald/30 bg-glass/70 px-4 py-2 text-center text-mono-label text-emerald backdrop-blur ${world ? 'top-[13%]' : 'top-[19.5%]'}`}
+        >
           Doors open — proceeding to car {nextNo} · {next.label}
         </p>
       )}
