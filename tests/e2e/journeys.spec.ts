@@ -193,6 +193,19 @@ for (const [width, motion] of [[1440, 'no-preference'], [390, 'no-preference'], 
   });
 }
 
+// A download that never finishes must not trap visitors on the loading screen.
+for (const [what, file, scene] of [
+  ['fonts', /\.woff2/, 'canvas'],
+  ['3D world', /World-.*\.js/, 'img[src="/assets/train.svg"]'],
+] as const) {
+  test(`the front page still opens when the ${what} download stalls`, async ({ page }) => {
+    await page.route(file, () => {}); // never answered
+    await page.goto('/', { waitUntil: 'commit' });
+    await expect(page.getByRole('link', { name: 'View projects' })).toBeVisible({ timeout: 14_000 });
+    await expect(page.locator(scene)).toBeVisible();
+  });
+}
+
 for (const width of [1440, 375]) {
   test(`details open at the top and keep their back button on screen at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 });

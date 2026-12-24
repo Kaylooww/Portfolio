@@ -4,8 +4,11 @@ import { play, reducedMotion } from '../../lib/motion';
 import { EMBLEM_ANCHOR, KcEmblem } from './KcEmblem';
 
 const FILL_MS = 1400; // docs/03 §Motion: ring fills to 100% in ~1.4 s
+const FONTS_MS = 3000; // a stalled font never settles `fonts.ready`; past this, open with the fallback fonts
 const R = 115; // ring radius inside the 232px Figma ring
 const C = 2 * Math.PI * R;
+
+const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 /** Monogram loading screen (Figma frame 01). Waits for the fill and the self-hosted fonts, then hands over. */
 export function Loader({ onDone }: { onDone: () => void }) {
@@ -24,7 +27,7 @@ export function Loader({ onDone }: { onDone: () => void }) {
     };
     raf = requestAnimationFrame(tick);
 
-    void Promise.all([document.fonts?.ready, new Promise((r) => setTimeout(r, duration))]).then(async () => {
+    void Promise.all([Promise.race([document.fonts?.ready, wait(FONTS_MS)]), wait(duration)]).then(async () => {
       if (cancelled) return;
       setPct(100);
       await play(chrome.current, [{ opacity: 1 }, { opacity: 0 }], { duration: duration ? 200 : 0 });

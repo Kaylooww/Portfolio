@@ -103,6 +103,7 @@ moves and sliding doors follow the owner's three.js prototype.
 | Hero framing | frame 02's camera plus its lens (focal 1299 px at 1440×900, look point at 972, 464) via a view offset; portrait puts the look point at 72% height |
 
 Camera moves run on real elapsed time so they stay in step with the DOM; scenery steps are capped.
+The loader waits at most 3 s for the fonts and 8 s for the 3D download, then opens with fallback fonts or the 2D train (tested).
 
 **Cabins** (`world/interior.ts`): a dark night-train lounge. Facing seats with a lamp-lit wood table at every window,
 smoked-glass luggage racks, rounded windows, a glass roof, a wave-pattern (seigaiha) runner. Each car's accent colours its

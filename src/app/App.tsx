@@ -16,6 +16,8 @@ const EditMode = lazy(() => import('../edit-mode/EditMode'));
 
 const PROJECTS_HASH = `#car-${pad2(CARS.findIndex((c) => c.label === 'Projects') + 1)}`;
 
+const WORLD_MS = 8000; // longest wait for the 3D download before the 2D version opens instead
+
 type View = { scene: 'loading' } | { scene: 'hero'; entry: HeroEntry } | { scene: 'cabin'; car: number };
 
 /** "#car-03" → 2; "#review" → the reviews car, which then opens its form; anything else → null. */
@@ -47,13 +49,15 @@ export default function App() {
   const canvas = useRef<HTMLCanvasElement>(null);
   const [world, setWorld] = useState<World | null>(null);
 
-  // three.js lives in its own lazy chunk; if it can't start (no WebGL context), fall back to 2D.
+  // three.js lives in its own lazy chunk; if it can't start (no WebGL context) or doesn't arrive in time, fall back to 2D.
   useEffect(() => {
     if (!three) return;
     let live = true;
     let created: World | undefined;
+    const timer = setTimeout(() => setThree(false), WORLD_MS);
     import('../features/world/World')
       .then(({ World }) => {
+        clearTimeout(timer);
         if (!live || !canvas.current) return;
         created = new World(canvas.current, CARS.map((c) => c.label));
         setWorld(created);
@@ -61,6 +65,7 @@ export default function App() {
       .catch(() => live && setThree(false));
     return () => {
       live = false;
+      clearTimeout(timer);
       created?.dispose();
       setWorld(null);
     };
