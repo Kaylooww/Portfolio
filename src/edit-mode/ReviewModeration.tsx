@@ -21,7 +21,7 @@ export function ReviewModeration({ creds, service }: { creds: Creds | null; serv
   if (!creds) return <p className="text-sm text-slate-300">Unlock with your GitHub token to approve reviews. Offline Preview can't see them.</p>;
 
   async function act(review: Review, action: 'approve' | 'hide' | 'reject') {
-    if (action === 'reject' && !window.confirm(`Reject the review from ${review.name}? It closes the GitHub issue; you can reopen it there.`)) return;
+    if (action === 'reject' && !window.confirm(`Reject the review from ${review.name}? It leaves the site and its GitHub issue is closed; you can reopen it there.`)) return;
     setBusy(true);
     setError('');
     try {

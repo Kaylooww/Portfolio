@@ -25,7 +25,7 @@ export const ReviewSchema = z.object({
 export function reviewToIssue(/** @type {z.infer<typeof ReviewSchema>} */ review) {
   return {
     title: `Review from ${review.name}`,
-    body: `\`\`\`json\n${JSON.stringify(review, null, 2)}\n\`\`\`\n\nTo show it on the site, add the label \`${APPROVED_LABEL}\`. To reject or hide it, close this issue.${
+    body: `\`\`\`json\n${JSON.stringify(review, null, 2)}\n\`\`\`\n\nTo show it on the site, add the label \`${APPROVED_LABEL}\`; remove the label to take it down. To reject it, close this issue without the label.${
       review.photo ? '\nIt includes a photo: open Edit Mode → Reviews to see it first.' : ''
     }`,
   };

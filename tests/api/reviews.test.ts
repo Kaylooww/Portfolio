@@ -71,10 +71,10 @@ describe('POST /api/reviews', () => {
   });
 });
 
-it('GET returns approved reviews only, even if GitHub sends more', async () => {
+it('GET returns approved reviews only, open or closed, even if GitHub sends more', async () => {
   github.mockResolvedValueOnce(Response.json([issue(1, ['approved']), issue(2, []), issue(3, ['approved'], 'not a review')]));
   const res = await GET();
-  expect(github.mock.calls[0]![0]).toContain('state=open&labels=approved');
+  expect(github.mock.calls[0]![0]).toContain('state=all&labels=approved');
   expect((await res.json()).reviews.map((r: { id: number }) => r.id)).toEqual([1]);
 });
 
@@ -89,6 +89,16 @@ it('owner moderation talks only to api.github.com and explains a token without a
     'DELETE https://api.github.com/repos/owner/reviews/issues/7/labels/approved',
     'PATCH https://api.github.com/repos/owner/reviews/issues/7',
   ]);
+  // The label alone keeps a review public, so rejecting has to drop it as well as close the issue.
+  expect(JSON.parse(github.mock.calls[2]![1].body)).toEqual({ state: 'closed', state_reason: 'not_planned', labels: [] });
   github.mockResolvedValueOnce(new Response('', { status: 404 }));
   await expect(service.loadAll(creds)).rejects.toThrow(/Issues: Read and write/);
+});
+
+it('lists pending reviews first, then every live one, including those whose issue is closed', async () => {
+  github.mockImplementation(async (url: string) =>
+    Response.json(url.includes('state=closed&labels=approved') ? [issue(1, ['approved'])] : [issue(3, ['approved']), issue(2, [])]),
+  );
+  const found = await createReviewsService({ repo: 'owner/reviews' }).loadAll({ pat: 'test-owner-token', gistId: 'g' });
+  expect(found.map((r) => r.id)).toEqual([2, 3, 1]);
 });

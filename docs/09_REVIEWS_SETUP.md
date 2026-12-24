@@ -53,8 +53,8 @@ GitHub → Settings → Notifications → Customize email updates → tick **You
 
 ## 5. Approve
 
-- **On GitHub (works right away, phone too):** open the issue, add the label `approved`. Remove the label or close the
-  issue to take a review down. GitHub can't show the reviewer's photo; Edit Mode can.
+- **On GitHub (works right away, phone too):** open the issue, add the label `approved`. Only the label
+  matters: closing the issue keeps the review on the site, and removing the label takes it down. GitHub can't show the reviewer's photo; Edit Mode can.
 - **In Edit Mode → Reviews:** Approve, Hide or Reject, with the photo visible. This needs the Gist set up (docs/06) and
   your own Edit Mode token to also have `portfolio-reviews` selected with **Issues: Read and write**.
 

@@ -10,7 +10,8 @@ const closed = () => json(503, { error: "Reviews aren't open yet." });
 
 export async function GET() {
   if (!configured()) return closed();
-  const found = await issues(`?state=open&labels=${APPROVED_LABEL}&per_page=100`);
+  // The label alone decides: closing an issue does not take its review down.
+  const found = await issues(`?state=all&labels=${APPROVED_LABEL}&per_page=100`);
   if (!found) return failed();
   const reviews = found.map(issueToReview).filter((/** @type {{ approved: boolean } | null} */ r) => r?.approved);
   return json(200, { reviews }, { 'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=300' });

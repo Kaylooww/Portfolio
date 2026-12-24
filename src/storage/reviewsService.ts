@@ -73,15 +73,20 @@ export function createReviewsService({ repo, fetch: doFetch = (input, init) => g
     submit: (review) => postToInbox('/api/reviews', review, "Your review couldn't be sent. Please try again later.", doFetch),
 
     async loadAll(creds) {
-      const res = await github(creds, 'GET', '?state=open&per_page=100');
-      const found = ((await res.json()) as Parameters<typeof issueToReview>[0][]).map(issueToReview).filter((r) => r !== null);
+      // Closed issues count only while they carry the label, because those reviews are still public.
+      const lists = await Promise.all(
+        ['?state=open&per_page=100', `?state=closed&labels=${APPROVED_LABEL}&per_page=100`].map(
+          async (query) => (await (await github(creds, 'GET', query)).json()) as Parameters<typeof issueToReview>[0][],
+        ),
+      );
+      const found = lists.flat().map(issueToReview).filter((r) => r !== null);
       return found.sort((a, b) => Number(a.approved) - Number(b.approved));
     },
 
     async moderate(creds, id, action) {
       if (action === 'approve') await github(creds, 'POST', `/${id}/labels`, { labels: [APPROVED_LABEL] });
       else if (action === 'hide') await github(creds, 'DELETE', `/${id}/labels/${APPROVED_LABEL}`);
-      else await github(creds, 'PATCH', `/${id}`, { state: 'closed', state_reason: 'not_planned' });
+      else await github(creds, 'PATCH', `/${id}`, { state: 'closed', state_reason: 'not_planned', labels: [] });
     },
   };
 }
