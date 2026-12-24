@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ExternalLink } from '../../components/ui/ExternalLink';
 import { GlassCard } from '../../components/ui/GlassCard';
 import { ArrowUpRight, ChevronRight, CopyIcon } from '../../components/ui/icons';
-import { SkillIcons } from '../../components/ui/SkillIcons';
+import { BrandLogo, SkillIcons } from '../../components/ui/SkillIcons';
 import { TagList } from '../../components/ui/Tag';
 import type { PortfolioData } from '../../data/schema';
 import { formatMonth, pad2 } from '../../lib/format';
@@ -386,7 +386,7 @@ function ContactCar({ profile }: { profile: PortfolioData['profile'] }) {
   const tiles: Tile[] = profile.socials.map((s) =>
     s.url.startsWith('mailto:')
       ? { id: s.id, label: s.platform, value: s.url.slice(7), copy: s.url.slice(7) }
-      : { id: s.id, label: s.platform, value: s.url.replace(/^https?:\/\//, '').replace(/\/$/, ''), href: s.url },
+      : { id: s.id, label: s.platform, value: s.url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, ''), href: s.url },
   );
   if (profile.location) tiles.push({ id: 'location', label: 'Location', value: profile.location, copy: profile.location });
 
@@ -434,7 +434,10 @@ function ContactCar({ profile }: { profile: PortfolioData['profile'] }) {
             className={`rounded-2xl border p-5 ${i === 0 ? 'border-cyan/40 bg-cyan/5' : 'border-white/8 bg-panel/40'}`}
           >
             <div className="flex items-center justify-between gap-3">
-              <h3 className="text-mono-caption text-slate-300">{t.label}</h3>
+              <h3 className="flex items-center gap-2.5 text-mono-caption text-slate-300">
+                <BrandLogo name={t.label} />
+                {t.label}
+              </h3>
               {'copy' in t ? (
                 <button type="button" className={action} onClick={() => copy(t.id, t.copy)} aria-label={`Copy ${t.label}`}>
                   <CopyIcon className="size-3.5" />
@@ -447,7 +450,7 @@ function ContactCar({ profile }: { profile: PortfolioData['profile'] }) {
                 </a>
               )}
             </div>
-            <p className="mt-4 text-lg break-all text-slate-100">{t.value}</p>
+            <p className="mt-4 text-lg wrap-anywhere text-slate-100">{t.value}</p>
           </li>
         ))}
       </ul>

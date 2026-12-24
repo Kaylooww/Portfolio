@@ -23,7 +23,7 @@ export const INITIAL_PORTFOLIO_DATA: PortfolioData = {
     socials: [
       { id: 'soc-1', platform: 'Email', url: 'mailto:kaylocastro1@gmail.com' },
       { id: 'soc-2', platform: 'GitHub', url: 'https://github.com/Kaylooww' },
-      { id: 'soc-3', platform: 'Live Portfolio', url: 'https://kylecastro.vercel.app' },
+      { id: 'soc-3', platform: 'LinkedIn', url: 'https://www.linkedin.com/in/kyle-angelo-castro-59a74b430/' },
     ],
   },
   education: [

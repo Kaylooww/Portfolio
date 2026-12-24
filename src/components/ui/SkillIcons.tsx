@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { BRAND_LOGOS } from './brandLogos';
 
 /** Skill logos; pressing one expands it to "[logo] Name". */
@@ -14,9 +14,21 @@ export function SkillIcons({ items }: { items: string[] }) {
   );
 }
 
+/** The logo in its own colours, or `fallback` when none is on file. Decorative: always shown beside its name. */
+export function BrandLogo({ name, fallback = null }: { name: string; fallback?: ReactNode }) {
+  const logo = BRAND_LOGOS[name.trim().toLowerCase()];
+  if (!logo) return fallback;
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className="size-5 shrink-0">
+      {logo.map(([d, color]) => (
+        <path key={d} d={d} fill={color} />
+      ))}
+    </svg>
+  );
+}
+
 function SkillIcon({ name }: { name: string }) {
   const [open, setOpen] = useState(false);
-  const logo = BRAND_LOGOS[name.trim().toLowerCase()];
   return (
     <button
       type="button"
@@ -27,17 +39,14 @@ function SkillIcon({ name }: { name: string }) {
         open ? 'border-violet bg-violet/20 text-white' : 'border-cyan/25 bg-steel/50 text-slate-100 hover:border-violet'
       }`}
     >
-      {logo ? (
-        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className="size-5 shrink-0">
-          {logo.map(([d, color]) => (
-            <path key={d} d={d} fill={color} />
-          ))}
-        </svg>
-      ) : (
-        <span aria-hidden="true" className="w-5 shrink-0 text-center font-mono text-[13px] font-bold">
-          {name.trim().slice(0, 2)}
-        </span>
-      )}
+      <BrandLogo
+        name={name}
+        fallback={
+          <span aria-hidden="true" className="w-5 shrink-0 text-center font-mono text-[13px] font-bold">
+            {name.trim().slice(0, 2)}
+          </span>
+        }
+      />
       {/* Clipped, not hidden, while closed: it is the button's accessible name. */}
       <span className={`grid transition-[grid-template-columns] duration-200 ease-out ${open ? 'grid-cols-[1fr]' : 'grid-cols-[0fr]'}`}>
         <span className="overflow-hidden font-mono text-[13px] leading-[18px] whitespace-nowrap">

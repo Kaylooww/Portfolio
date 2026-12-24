@@ -186,6 +186,18 @@ describe('cars render from data', () => {
     expect(photo.compareDocumentPosition(screen.getByText('Page the conductor.')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
+  it('lists each contact channel once, with its coloured icon', () => {
+    render(<Cabin car={5} data={INITIAL_PORTFOLIO_DATA} onNavigate={noop} onExit={noop} />);
+    const colors = (name: string) => [...screen.getByRole('heading', { name }).querySelectorAll('path')].map((el) => el.getAttribute('fill'));
+    expect(colors('Email')).toHaveLength(5); // Gmail's envelope
+    expect(colors('GitHub')).toEqual([null]); // white: the brand has no colour
+    expect(colors('LinkedIn')).toContain('#0A66C2');
+    expect(colors('Location')).toEqual(['#EA4335']);
+    expect(screen.getByRole('link', { name: /Open LinkedIn/ })).toHaveAttribute('href', 'https://www.linkedin.com/in/kyle-angelo-castro-59a74b430/');
+    expect(screen.getByText('linkedin.com/in/kyle-angelo-castro-59a74b430')).toBeInTheDocument();
+    expect(screen.queryByText(/kylecastro\.vercel\.app/)).toBeNull(); // visitors are already here
+  });
+
   it('copies the email address (without mailto:) and announces it', async () => {
     const writeText = vi.fn().mockResolvedValue(undefined);
     Object.assign(navigator, { clipboard: { writeText } });

@@ -34,7 +34,7 @@ this document. Phase 1 encodes it as a zod schema in `src/data/schema.ts`; the T
     "socials": [
       { "id": "soc-1", "platform": "Email", "url": "mailto:kaylocastro1@gmail.com" },
       { "id": "soc-2", "platform": "GitHub", "url": "https://github.com/Kaylooww" },
-      { "id": "soc-3", "platform": "Portfolio", "url": "https://kylecastro.vercel.app" }
+      { "id": "soc-3", "platform": "LinkedIn", "url": "https://www.linkedin.com/in/kyle-angelo-castro-59a74b430/" }
     ]
   },
   "education": [
@@ -105,7 +105,7 @@ private, so it shows no GitHub link; add `repoUrl` once the repo is public. Live
 | `skills` | 03 | category → row of logo buttons that expand to the name (logos: `src/components/ui/brandLogos.ts`; no logo → first two letters) |
 | `projects` | 04 | 3-column grid; `featured` gets the cyan highlight border; `category` is the card's corner label; Live/GitHub links render only when the URL is set; **Details →** opens an in-card view with `details`, `highlights`, tags and every link (`liveUrl`, `repoUrl`, then `links`). The three detail fields default to empty, so older data still loads |
 | `certifications` | 05 | grouped under `group` headings (in the order groups first appear; blank → "Other"), newest first inside each group (undated last); `kind` ∈ award · hackathon · competition · certification · coursework, emerald label for the first three. Groups collapse/expand; all start collapsed. `imageUrl` is the preview on the card and `pdfUrl` the file it opens (both in `public/assets/certificates/`); a preview image is used because the CSP blocks embedded PDFs. `startDate` turns the date into a range; cards show only the first `highlights` entry (else `issuer`), and "View details" shows everything. `group`, `startDate`, `imageUrl`, `pdfUrl` default to `""` and `highlights` to `[]`, no version bump. |
-| `profile.socials` + `profile.location` | 06 | quick-copy tiles below the "Page the conductor" form (messages are not in this file: `src/data/message.js`, docs/09) |
+| `profile.socials` + `profile.location` | 06 | quick-copy tiles below the "Page the conductor" form; `platform` picks the icon (Email, GitHub, LinkedIn; others show none) (messages are not in this file: `src/data/message.js`, docs/09) |
 | *(not in this file)* | 07 | peer reviews live as issues in a private GitHub repo; schema in `src/data/review.js`, setup in docs/09 |
 | `experience` | (spec only) | rendered under Car 05 if non-empty; no Figma frame yet |
 | `profile.name/handle/tagline/bio` | hero | top nav + headline |
