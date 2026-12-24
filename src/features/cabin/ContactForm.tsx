@@ -72,7 +72,7 @@ export function ContactForm({ send = sendMessage }: { send?: (message: NewMessag
       )}
       {state === 'sent' && (
         <p role="status" className="mt-5 text-emerald">
-          Signal sent. Thank you!
+          Message sent. Thank you!
         </p>
       )}
       <button
@@ -80,7 +80,7 @@ export function ContactForm({ send = sendMessage }: { send?: (message: NewMessag
         disabled={state === 'busy'}
         className="mt-6 min-h-11 rounded-pill border border-sky-200 bg-sky-200/10 px-6 font-mono text-xs font-medium tracking-[0.16em] text-sky-200 uppercase hover:bg-sky-200/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-200 disabled:opacity-50"
       >
-        {state === 'busy' ? 'Sending…' : 'Send signal'}
+        {state === 'busy' ? 'Sending…' : 'Send intercom'}
       </button>
     </form>
   );

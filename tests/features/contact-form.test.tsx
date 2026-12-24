@@ -12,8 +12,8 @@ it('sends an anonymous message, then clears the form and says so', async () => {
   expect(screen.getByLabelText(/Email/)).not.toBeRequired();
   type(/Message/, 'Hello there');
   expect(screen.getByText('11 / 2000')).toBeInTheDocument();
-  fireEvent.click(screen.getByRole('button', { name: 'Send signal' }));
-  expect(await screen.findByRole('status')).toHaveTextContent(/Signal sent/);
+  fireEvent.click(screen.getByRole('button', { name: 'Send intercom' }));
+  expect(await screen.findByRole('status')).toHaveTextContent(/Message sent/);
   expect(send).toHaveBeenCalledWith({ name: '', email: '', message: 'Hello there', website: '' });
   expect(screen.getByLabelText(/Message/)).toHaveValue('');
 });
@@ -21,10 +21,10 @@ it('sends an anonymous message, then clears the form and says so', async () => {
 it('keeps what was typed when sending fails', async () => {
   render(<ContactForm send={vi.fn().mockRejectedValue(new Error('The inbox is full right now.'))} />);
   type(/Message/, 'Hello there');
-  fireEvent.click(screen.getByRole('button', { name: 'Send signal' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Send intercom' }));
   expect(await screen.findByRole('alert')).toHaveTextContent('The inbox is full right now.');
   expect(screen.getByLabelText(/Message/)).toHaveValue('Hello there');
-  expect(screen.getByRole('button', { name: 'Send signal' })).toBeEnabled();
+  expect(screen.getByRole('button', { name: 'Send intercom' })).toBeEnabled();
 });
 
 it('keeps arrow keys and Esc inside the form, away from the train controls', () => {

@@ -147,7 +147,7 @@ test('peer review: submit with a photo, hidden until approved, then shown', asyn
   });
 });
 
-test('contact form: a signal reaches the private inbox and typing never moves the train', async ({ page }) => {
+test('contact form: a message reaches the private inbox and typing never moves the train', async ({ page }) => {
   await withInbox(page, async (issues) => {
     await page.setViewportSize({ width: 375, height: 812 });
     await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -159,8 +159,8 @@ test('contact form: a signal reaches the private inbox and typing never moves th
     await message.press('Escape');
     await expect(page.getByText('10 / 2000')).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
-    await page.getByRole('button', { name: 'Send signal' }).click();
-    await expect(page.getByText(/Signal sent/)).toBeVisible();
+    await page.getByRole('button', { name: 'Send intercom' }).click();
+    await expect(page.getByText(/Message sent/)).toBeVisible();
     await expect(message).toHaveValue('');
     expect(issues.map((i) => i.title)).toEqual(['Message from Anonymous']);
     expect(issues[0]!.body).toContain('alex@example.com');
