@@ -33,15 +33,7 @@ export const INITIAL_PORTFOLIO_DATA: PortfolioData = {
       degree: 'Bachelor of Science in Information Technology',
       institution: 'Cebu Institute of Technology – University',
       detail: '3rd Year, Section G1',
-      coursework: [
-        'Object-Oriented Programming',
-        'Cisco Routing & Networking (IT227G)',
-        'Database Systems (MySQL & Django)',
-        'React Web Development (CSIT340)',
-        'Human-Computer Interaction',
-        'Agile Project Management',
-        'Data Analytics (IT365)',
-      ],
+      coursework: [],
     },
     {
       id: 'edu-2',

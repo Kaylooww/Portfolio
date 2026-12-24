@@ -30,6 +30,7 @@ describe('cars render from data', () => {
       expect.stringMatching(/^2018 – 2022.*Junior High School.*Three H Redwood Academy.*Graduated with Honors/),
       expect.stringMatching(/^2012 – 2018.*Elementary.*Three H Redwood Academy$/),
     ]);
+    expect(screen.queryByText('Coursework')).toBeNull(); // removed by owner request
   });
 
   it('shows skills as named icon buttons that expand to their text, each on its own', () => {

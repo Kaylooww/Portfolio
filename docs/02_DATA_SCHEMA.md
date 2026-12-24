@@ -44,11 +44,7 @@ this document. Phase 1 encodes it as a zod schema in `src/data/schema.ts`; the T
       "degree": "Bachelor of Science in Information Technology",
       "institution": "Cebu Institute of Technology – University",
       "detail": "3rd Year, Section G1",
-      "coursework": [
-        "Object-Oriented Programming", "Cisco Routing & Networking (IT227G)",
-        "Database Systems (MySQL & Django)", "React Web Development (CSIT340)",
-        "Human-Computer Interaction", "Agile Project Management", "Data Analytics (IT365)"
-      ]
+      "coursework": []
     }
   ],
   "skills": [
@@ -105,7 +101,7 @@ private, so it shows no GitHub link; add `repoUrl` once the repo is public. Live
 | JSON key | Car | Notes |
 |---|---|---|
 | `profile.about`, photo, role, location | 01 | About Me |
-| `education` | 02 | timeline in array order (newest first); coursework → tag pills |
+| `education` | 02 | timeline in array order (newest first); `coursework` → tag pills, currently empty by owner request |
 | `skills` | 03 | category → row of logo buttons that expand to the name (logos: `src/components/ui/brandLogos.ts`; no logo → first two letters) |
 | `projects` | 04 | 3-column grid; `featured` gets the cyan highlight border; `category` is the card's corner label; Live/GitHub links render only when the URL is set; **Details →** opens an in-card view with `details`, `highlights`, tags and every link (`liveUrl`, `repoUrl`, then `links`). The three detail fields default to empty, so older data still loads |
 | `certifications` | 05 | grouped under `group` headings (in the order groups first appear; blank → "Other"), newest first inside each group (undated last); `kind` ∈ award · hackathon · competition · certification · coursework, emerald label for the first three. Groups collapse/expand; all start collapsed. `imageUrl` is the preview on the card and `pdfUrl` the file it opens (both in `public/assets/certificates/`); a preview image is used because the CSP blocks embedded PDFs. `startDate` turns the date into a range; cards show only the first `highlights` entry (else `issuer`), and "View details" shows everything. `group`, `startDate`, `imageUrl`, `pdfUrl` default to `""` and `highlights` to `[]`, no version bump. |
