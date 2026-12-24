@@ -14,6 +14,8 @@ import { useStoredPortfolio } from '../storage/useStoredPortfolio';
 // Owner-only editor: its own chunk, fetched only after a trigger, so visitors never download or render it (docs/04).
 const EditMode = lazy(() => import('../edit-mode/EditMode'));
 
+const PROJECTS_HASH = `#car-${pad2(CARS.findIndex((c) => c.label === 'Projects') + 1)}`;
+
 type View = { scene: 'loading' } | { scene: 'hero'; entry: HeroEntry } | { scene: 'cabin'; car: number };
 
 /** "#car-03" → 2; "#review" → the reviews car, which then opens its form; anything else → null. */
@@ -115,6 +117,7 @@ export default function App() {
           world={world}
           onBoard={() => setView({ scene: 'cabin', car: 0 })}
           onEditRequest={openEditor}
+          projectsHref={PROJECTS_HASH}
           reviewHref={reviewsService.open ? REVIEW_HASH : undefined}
           facts={[
             { label: 'projects', value: data.projects.length },

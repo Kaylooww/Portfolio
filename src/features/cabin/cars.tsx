@@ -113,11 +113,16 @@ function SkillsCar({ skills }: { skills: PortfolioData['skills'] }) {
   );
 }
 
+const countLabel = (n: number) => `${pad2(n)} project${n === 1 ? '' : 's'}`;
+
 function ProjectsCar({ projects }: { projects: PortfolioData['projects'] }) {
   const [openId, setOpenId] = useState<string | null>(null);
   const lastOpened = useRef<string | null>(null);
-  const listRef = useRef<HTMLUListElement>(null);
-  const index = projects.findIndex((p) => p.id === openId);
+  const listRef = useRef<HTMLDivElement>(null);
+  // Latest year first, undated last; inside a year the order of the data stays.
+  const ordered = [...projects].sort((a, b) => b.year.localeCompare(a.year));
+  const years = [...new Set(ordered.map((p) => p.year))];
+  const index = ordered.findIndex((p) => p.id === openId);
 
   // Back on the grid: return focus to the card that was opened.
   useEffect(() => {
@@ -134,39 +139,56 @@ function ProjectsCar({ projects }: { projects: PortfolioData['projects'] }) {
   return (
     <GlassCard number="04" label="Projects" meta={`Featured · ${pad2(projects.length)} builds`} className="max-w-[1120px]">
       {index >= 0 ? (
-        <ProjectDetail project={projects[index]!} n={index + 1} onClose={() => setOpenId(null)} />
+        <ProjectDetail project={ordered[index]!} n={index + 1} onClose={() => setOpenId(null)} />
       ) : (
-      <ul ref={listRef} className="mt-6 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-        {projects.map((p, i) => (
-          <li
-            key={p.id}
-            className={`flex flex-col rounded-2xl border p-5 ${
-              p.featured ? 'border-cyan/50 bg-cyan/5' : 'border-white/8 bg-panel/40'
-            }`}
-          >
-            <div className="flex items-baseline justify-between gap-3 text-mono-label">
-              <span className="text-cyan">P/{pad2(i + 1)}</span>
-              <span className="text-right text-slate-300">{p.category}</span>
-            </div>
-            <h3 className="mt-3 font-display text-xl font-medium text-white">{p.title}</h3>
-            <p className="mt-2 text-[13px] leading-5 text-slate-300">{p.description}</p>
-            <TagList items={p.tags} className="mt-3" />
-            <p className="mt-auto flex flex-wrap items-center gap-x-4 gap-y-2 pt-5">
-              <button
-                type="button"
-                data-project={p.id}
-                onClick={() => open(p.id)}
-                aria-label={`Details: ${p.title}`}
-                className="min-h-6 rounded font-mono text-xs tracking-[0.12em] text-white uppercase hover:text-cyan focus-visible:outline-2 focus-visible:outline-cyan"
-              >
-                Details <span aria-hidden="true">→</span>
-              </button>
-              {p.liveUrl && <ExternalLink href={p.liveUrl}>Live</ExternalLink>}
-              {p.repoUrl && <ExternalLink href={p.repoUrl}>GitHub</ExternalLink>}
-            </p>
-          </li>
-        ))}
-      </ul>
+        <div ref={listRef} className="mt-6 space-y-8">
+          {years.map((year) => (
+            <section key={year} aria-label={year || 'Other'}>
+              <h3 className="flex items-center gap-3 border-b border-white/8 pb-3 font-display text-2xl font-bold text-white">
+                {year || 'Other'}{' '}
+                <span className="rounded-pill border border-cyan/30 bg-cyan/10 px-3 py-1 text-mono-caption font-medium text-cyan">
+                  {countLabel(projects.filter((p) => p.year === year).length)}
+                </span>
+              </h3>
+              <ul className="mt-4 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+                {ordered.map((p, i) => p.year === year && (
+                  <li
+                    key={p.id}
+                    className={`flex flex-col rounded-2xl border p-5 ${
+                      p.featured ? 'border-cyan/50 bg-cyan/5' : 'border-white/8 bg-panel/40'
+                    }`}
+                  >
+                    <div className="flex items-baseline justify-between gap-3 text-mono-label">
+                      <span className="text-cyan">P/{pad2(i + 1)}</span>
+                      <span className="text-right text-slate-300">{p.category}</span>
+                    </div>
+                    <h4 className="mt-3 font-display text-xl font-medium text-white">{p.title}</h4>
+                    <p className="mt-2 text-[13px] leading-5 text-slate-300">{p.description}</p>
+                    {p.role && (
+                      <p className="mt-2 line-clamp-2 text-[13px] leading-5 text-slate-300">
+                        <span className="font-medium text-cyan">My role:</span> {p.role}
+                      </p>
+                    )}
+                    <TagList items={p.tags} className="mt-3" />
+                    <p className="mt-auto flex flex-wrap items-center gap-x-4 gap-y-2 pt-5">
+                      <button
+                        type="button"
+                        data-project={p.id}
+                        onClick={() => open(p.id)}
+                        aria-label={`Details: ${p.title}`}
+                        className="min-h-6 rounded font-mono text-xs tracking-[0.12em] text-white uppercase hover:text-cyan focus-visible:outline-2 focus-visible:outline-cyan"
+                      >
+                        Details <span aria-hidden="true">→</span>
+                      </button>
+                      {p.liveUrl && <ExternalLink href={p.liveUrl}>Live</ExternalLink>}
+                      {p.repoUrl && <ExternalLink href={p.repoUrl}>GitHub</ExternalLink>}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ))}
+        </div>
       )}
     </GlassCard>
   );
@@ -202,6 +224,12 @@ function ProjectDetail({ project: p, n, onClose }: { project: PortfolioData['pro
             {p.title}
           </h3>
           <p className="mt-4 text-lg text-slate-300">{p.description}</p>
+          {p.role && (
+            <div className="mt-5 border-l-2 border-cyan pl-4">
+              <h4 className="text-mono-caption text-cyan">My role</h4>
+              <p className="mt-1.5 leading-7 text-slate-100">{p.role}</p>
+            </div>
+          )}
           {p.details && <p className="mt-4 leading-7 whitespace-pre-line text-slate-300">{p.details}</p>}
           {p.highlights.length > 0 && (
             <>

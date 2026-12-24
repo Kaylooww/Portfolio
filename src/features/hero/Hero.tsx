@@ -18,6 +18,8 @@ type Props = {
   onEditRequest?: () => void;
   /** Counts shown on the profile card, taken from the same data as the cars. */
   facts?: { label: string; value: number }[];
+  /** Link straight to the projects car, for visitors who won't take the whole ride. */
+  projectsHref?: string;
   /** Link to the review form; undefined while reviews are closed. */
   reviewHref?: string;
 };
@@ -30,12 +32,29 @@ const easeInOutCubic = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2
 // Boarding door centre in the 1440×900 Figma frame: (906, 499). Every zoom scales the stage around it.
 const DOOR = { left: '62.92%', top: '55.44%' };
 
+/** Goes straight into a car by its hash, skipping the boarding ride. */
+function JumpLink({ href, className, children }: { href: string; className: string; children: string }) {
+  return (
+    <a
+      href={href}
+      onClick={(e) => {
+        if (e.ctrlKey || e.metaKey || e.shiftKey) return; // new tab/window as usual
+        e.preventDefault();
+        window.location.replace(href); // same page, without a stray Back step
+      }}
+      className={`pointer-events-auto flex min-h-11 items-center rounded-pill font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan ${className}`}
+    >
+      {children}
+    </a>
+  );
+}
+
 function BoardButton({ onBoard, className }: { onBoard: () => void; className: string }) {
   return (
     <button
       type="button"
       onClick={onBoard}
-      className={`pointer-events-auto items-center gap-3 rounded-pill bg-ink px-5 py-3 text-[14px] font-medium text-white shadow-depth-light hover:bg-steel focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan ${className}`}
+      className={`pointer-events-auto items-center gap-2 rounded-pill bg-ink px-4 py-3 sm:gap-3 sm:px-5 text-[14px] font-medium text-white shadow-depth-light hover:bg-steel focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan ${className}`}
     >
       <span aria-hidden="true" className="relative flex size-2.5">
         <span className="absolute inline-flex size-full animate-ping rounded-full bg-cyan opacity-75" />
@@ -47,7 +66,7 @@ function BoardButton({ onBoard, className }: { onBoard: () => void; className: s
 }
 
 /** White exterior hero (Figma frames 02, 02a intro, 02b float, 02c boarding, 02d exiting). */
-export function Hero({ profile, onBoard, entry = 'none', world = null, onEditRequest, facts = [], reviewHref }: Props) {
+export function Hero({ profile, onBoard, entry = 'none', world = null, onEditRequest, facts = [], projectsHref, reviewHref }: Props) {
   const [reduced] = useState(reducedMotion);
   const root = useRef<HTMLDivElement>(null);
   const stage = useRef<HTMLDivElement>(null);
@@ -183,17 +202,9 @@ export function Hero({ profile, onBoard, entry = 'none', world = null, onEditReq
               </p>
             )}
             {reviewHref && (
-              <a
-                href={reviewHref}
-                onClick={(e) => {
-                  if (e.ctrlKey || e.metaKey || e.shiftKey) return; // new tab/window as usual
-                  e.preventDefault();
-                  window.location.replace(reviewHref); // same page, without a stray Back step
-                }}
-                className="pointer-events-auto flex min-h-11 items-center rounded-pill bg-ink px-4 text-sm font-medium text-white hover:bg-steel focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan"
-              >
+              <JumpLink href={reviewHref} className="bg-ink px-4 text-sm text-white hover:bg-steel">
                 Leave me a review
-              </a>
+              </JumpLink>
             )}
           </div>
         </div>
@@ -208,7 +219,14 @@ export function Hero({ profile, onBoard, entry = 'none', world = null, onEditReq
         </h1>
         <p className="mt-3 max-w-[400px] text-[15px] leading-6 text-slate-500">{profile.bio}</p>
         <ProfileCard profile={profile} facts={facts} />
-        {world && <BoardButton onBoard={() => void board()} className="mt-8 flex w-fit" />}
+        <div className="mt-8 flex flex-wrap items-center gap-2 sm:gap-3">
+          {world && <BoardButton onBoard={() => void board()} className="flex" />}
+          {projectsHref && (
+            <JumpLink href={projectsHref} className="border border-slate-400 bg-white/90 px-4 text-[14px] text-ink hover:border-ink sm:px-5">
+              View projects
+            </JumpLink>
+          )}
+        </div>
       </main>
 
       {/* 2D fallback train stage: the Figma frame's 1440×900 space. In flow on phones, cover-scaled behind the text from md up.

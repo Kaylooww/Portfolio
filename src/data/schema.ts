@@ -47,12 +47,14 @@ export const PortfolioSchema = z.object({
       id,
       title: text.min(1),
       category: text.default(''), // card corner label, e.g. "Local AI"
+      year: text.default(''), // Car 04 heading, e.g. "2026"; '' → "Other"
       description: text,
       imageUrl: safeUrl,
       tags,
       liveUrl: safeUrl,
       repoUrl: safeUrl,
       featured: z.boolean(),
+      role: text.default(''), // what the owner did, e.g. "Team lead: …"; first lines on the card, all of it when expanded
       // Expanded view (older data without these still loads).
       details: text.default(''),
       highlights: tags.default([]),

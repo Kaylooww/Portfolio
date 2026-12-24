@@ -55,6 +55,22 @@ describe('cars render from data', () => {
     expect(react).toHaveAttribute('aria-expanded', 'false');
   });
 
+  it('groups projects by year, latest first, keeping the order of the data inside a year', () => {
+    const { unmount } = render(<Cabin car={3} data={INITIAL_PORTFOLIO_DATA} onNavigate={noop} onExit={noop} />);
+    const shown = () =>
+      screen.getAllByRole('region').map((s) => [s.getAttribute('aria-label'), ...within(s).getAllByRole('heading', { level: 4 }).map((h) => h.textContent)]);
+    expect(shown()).toEqual([
+      ['2026', 'A.I.M.S — Air In My Street', 'Memoria', 'WhAtEvErTsIs', 'Structura', 'PinPoint', 'Rot', 'Alloca'],
+      ['2025', 'Akhai'],
+    ]);
+    expect(screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent)).toEqual(['2026 07 projects', '2025 01 project']);
+    unmount();
+    const data = structuredClone(INITIAL_PORTFOLIO_DATA);
+    data.projects = ['', '2025', '2027'].map((year, i) => ({ ...data.projects[0]!, id: `p${i}`, title: `T${i}`, year }));
+    render(<Cabin car={3} data={data} onNavigate={noop} onExit={noop} />);
+    expect(shown()).toEqual([['2027', 'T2'], ['2025', 'T1'], ['Other', 'T0']]);
+  });
+
   it('shows project links only when a URL is set, opening safely in a new tab', () => {
     const data = structuredClone(INITIAL_PORTFOLIO_DATA);
     data.projects = data.projects.slice(0, 2).map((p) => ({ ...p, liveUrl: '', repoUrl: '' }));
@@ -68,10 +84,10 @@ describe('cars render from data', () => {
 
   it('expands a project into details with all its links, and Esc or Back returns focus to its card', () => {
     const data = structuredClone(INITIAL_PORTFOLIO_DATA);
-    Object.assign(data.projects[2]!, {
-      title: 'PinPoint',
+    Object.assign(data.projects.find((p) => p.title === 'PinPoint')!, {
       liveUrl: '',
       repoUrl: 'https://github.com/Kaylooww/pinpoint',
+      role: 'Team lead: ran the sprint.',
       details: 'Runs fully offline.',
       highlights: ['Cites the source page'],
       links: [{ id: 'lnk-1', label: 'Demo video', url: 'https://example.com/demo' }],
@@ -79,8 +95,11 @@ describe('cars render from data', () => {
     const onExit = vi.fn();
     render(<Cabin car={3} data={data} onNavigate={noop} onExit={onExit} />);
     const card = screen.getByRole('button', { name: 'Details: PinPoint' });
+    expect(card.closest('li')).toHaveTextContent('My role: Team lead: ran the sprint.');
     fireEvent.click(card);
     expect(screen.getByRole('heading', { level: 3, name: 'PinPoint' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 4, name: 'My role' })).toBeInTheDocument();
+    expect(screen.getByText('Team lead: ran the sprint.')).toBeInTheDocument();
     expect(screen.getByText('Runs fully offline.')).toBeInTheDocument();
     expect(screen.getByText('Cites the source page')).toBeInTheDocument();
     expect(screen.getAllByRole('link').map((l) => l.getAttribute('href'))).toEqual([

@@ -7,7 +7,7 @@ describe('PortfolioSchema', () => {
   });
 
   it('has the Figma content: 5 sections worth of data', () => {
-    expect(INITIAL_PORTFOLIO_DATA.projects).toHaveLength(7);
+    expect(INITIAL_PORTFOLIO_DATA.projects).toHaveLength(8);
     expect(INITIAL_PORTFOLIO_DATA.skills).toHaveLength(6);
     expect(INITIAL_PORTFOLIO_DATA.certifications).toHaveLength(15);
   });
@@ -33,11 +33,15 @@ describe('PortfolioSchema', () => {
     for (const path of paths.filter((u) => u.startsWith('/'))) expect(files, path).toContain(path);
   });
 
-  it('loads older projects without details, highlights or links', () => {
+  it('says what the owner did on every project', () => {
+    for (const p of INITIAL_PORTFOLIO_DATA.projects) expect(p.role, p.title).toBeTruthy();
+  });
+
+  it('loads older projects without a year, role, details, highlights or links', () => {
     const old = structuredClone(INITIAL_PORTFOLIO_DATA) as Record<string, unknown> & typeof INITIAL_PORTFOLIO_DATA;
-    old.projects = old.projects.map(({ details: _d, highlights: _h, links: _l, ...p }) => p) as never;
+    old.projects = old.projects.map(({ year: _y, role: _r, details: _d, highlights: _h, links: _l, ...p }) => p) as never;
     const result = PortfolioSchema.safeParse(old);
-    expect(result.success && result.data.projects[0]).toMatchObject({ details: '', highlights: [], links: [] });
+    expect(result.success && result.data.projects[0]).toMatchObject({ year: '', role: '', details: '', highlights: [], links: [] });
   });
 
   it('loads older certifications without a group, preview or PDF', () => {

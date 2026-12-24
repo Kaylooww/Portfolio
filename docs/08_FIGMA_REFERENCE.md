@@ -36,6 +36,7 @@ tokens with `use_figma`, export the train SVG for `public/assets/`.
 - Exported art in `public/assets/`: `train.svg` (node `28:4413`), `cabin.svg` (`5:17`), `door.svg` (`5:404`, closed). The Figma canvas background rect was stripped; clip-path rects must stay.
 - Card header meta is computed from data: Education is a timeline of every school and shows their count (Figma: one degree, `CIT-U · 3RD YEAR`), Skills shows the real tool count (27; Figma: 21).
 - Car 03 shows skills as logo buttons in brand colours that expand to the name on press, not text pills (owner request).
+- The hero has a secondary "View projects" button that skips the ride and opens Car 04 (owner request).
 - Hero location shows `profile.location` (no `UTC+8`); the right footer caption reads "Scroll ↓ or click the train".
 - Certification eyebrows are `<month year> · <kind>`, so the Cisco card reads `COURSEWORK` (Figma: `IT227G · COURSEWORK`).
 - Car 07 Peer Reviews is an owner addition with no Figma frame.

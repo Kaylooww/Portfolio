@@ -180,6 +180,19 @@ for (const [width, motion] of [[1440, 'no-preference'], [375, 'reduce']] as cons
   });
 }
 
+for (const [width, motion] of [[1440, 'no-preference'], [390, 'no-preference'], [375, 'reduce']] as const) {
+  test(`front page jumps to the projects at ${width}px (${motion === 'reduce' ? '2D' : '3D'})`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 850 });
+    await page.emulateMedia({ reducedMotion: motion });
+    await page.goto('/');
+    await page.getByRole('link', { name: 'View projects' }).click({ timeout: 20_000 });
+    await expect(page.getByRole('heading', { name: 'Alloca' })).toBeVisible();
+    await expect(page).toHaveURL(/#car-04$/);
+    await expect(page.getByText('My role').first()).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+  });
+}
+
 for (const width of [1440, 375]) {
   test(`details open at the top and keep their back button on screen at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 });

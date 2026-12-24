@@ -256,14 +256,16 @@ export function SectionEditor({ section, data, onChange }: { section: Section; d
           onChange={set('projects')}
           prefix="proj"
           noun="Project"
-          blank={() => ({ title: '', category: '', description: '', imageUrl: '', tags: [], liveUrl: '', repoUrl: '', featured: false, details: '', highlights: [], links: [] })}
+          blank={() => ({ title: '', category: '', year: '', description: '', imageUrl: '', tags: [], liveUrl: '', repoUrl: '', featured: false, role: '', details: '', highlights: [], links: [] })}
           title={(p) => p.title}
         >
           {(p, setP) => (
             <>
               <Text label="Title" value={p.title} onChange={(title) => setP({ ...p, title })} />
               <Text label="Corner label" value={p.category} onChange={(category) => setP({ ...p, category })} />
+              <Text label="Year (groups the projects)" value={p.year} onChange={(year) => setP({ ...p, year })} />
               <Area label="Description" value={p.description} onChange={(description) => setP({ ...p, description })} />
+              <Area label="My role" value={p.role} onChange={(role) => setP({ ...p, role })} />
               <Text label="Image URL" url value={p.imageUrl} onChange={(imageUrl) => setP({ ...p, imageUrl })} />
               {p.imageUrl.trim() && !p.imageUrl.trim().startsWith('mailto:') && isSafeUrl(p.imageUrl.trim()) && (
                 <img src={p.imageUrl.trim()} alt={`Preview of ${p.title || 'project'} image`} className="max-h-40 rounded-md border border-slate-700 object-cover" />

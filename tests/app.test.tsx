@@ -69,6 +69,13 @@ describe('scenes', () => {
     expect(screen.getByRole('button', { name: 'Next car' })).toBeDisabled();
   });
 
+  it('jumps from the front page straight to the projects', async () => {
+    await startAtHero();
+    fireEvent.click(screen.getByRole('link', { name: 'View projects' }));
+    expect(await screen.findByRole('heading', { name: 'Alloca' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Projects/ })).toHaveAttribute('aria-current', 'page');
+  });
+
   it('plays the door transition with full motion and lands on the target car', async () => {
     await board();
     setReducedMotion(false); // Hero and Cabin read the preference on mount, so step out and re-board to get the full path
