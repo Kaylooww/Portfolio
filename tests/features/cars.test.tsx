@@ -44,6 +44,10 @@ describe('cars render from data', () => {
     }
     expect(screen.getByRole('button', { name: 'Zig' }).querySelector('svg')).toBeNull();
     const react = screen.getByRole('button', { name: 'React' });
+    const colors = (name: string) => [...screen.getByRole('button', { name }).querySelectorAll('path')].map((el) => el.getAttribute('fill'));
+    expect(colors('React')).toEqual(['#61DAFB']);
+    expect(colors('Python')).toEqual(['#3776AB', '#FFD43B']); // two-colour logo
+    expect(colors('GitHub')).toEqual([null]); // officially black, so it stays white on the dark card
     fireEvent.click(react);
     fireEvent.click(screen.getByRole('button', { name: 'Vite' }));
     expect(react).toHaveAttribute('aria-expanded', 'true');

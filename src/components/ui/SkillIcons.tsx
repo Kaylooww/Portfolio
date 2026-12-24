@@ -16,7 +16,7 @@ export function SkillIcons({ items }: { items: string[] }) {
 
 function SkillIcon({ name }: { name: string }) {
   const [open, setOpen] = useState(false);
-  const path = BRAND_LOGOS[name.trim().toLowerCase()];
+  const logo = BRAND_LOGOS[name.trim().toLowerCase()];
   return (
     <button
       type="button"
@@ -27,9 +27,11 @@ function SkillIcon({ name }: { name: string }) {
         open ? 'border-violet bg-violet/20 text-white' : 'border-cyan/25 bg-steel/50 text-slate-100 hover:border-violet'
       }`}
     >
-      {path ? (
+      {logo ? (
         <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className="size-5 shrink-0">
-          <path d={path} />
+          {logo.map(([d, color]) => (
+            <path key={d} d={d} fill={color} />
+          ))}
         </svg>
       ) : (
         <span aria-hidden="true" className="w-5 shrink-0 text-center font-mono text-[13px] font-bold">
