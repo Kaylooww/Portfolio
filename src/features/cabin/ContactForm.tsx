@@ -6,7 +6,7 @@ const line =
   'mt-2 block w-full border-b border-slate-500 bg-transparent py-2.5 text-base text-white placeholder:text-slate-400 focus:border-sky-200 focus:shadow-[0_1px_0_0_var(--color-sky-200)] focus:outline-hidden';
 const EMPTY: NewMessage = { name: '', email: '', message: '', website: '' };
 
-/** "Send a signal": an optionally anonymous message to the owner's private inbox (docs/09). */
+/** "Page the conductor": an optionally anonymous message to the owner's private inbox (docs/09). */
 export function ContactForm({ send = sendMessage }: { send?: (message: NewMessage) => Promise<void> }) {
   const id = useId();
   const [form, setForm] = useState(EMPTY);

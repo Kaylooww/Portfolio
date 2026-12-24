@@ -63,7 +63,7 @@ describe('scenes', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Next car' }));
     expect(await screen.findByRole('heading', { name: /Future Forge/ })).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Next car' }));
-    expect(await screen.findByText('Send a signal.')).toBeInTheDocument();
+    expect(await screen.findByText('Page the conductor.')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Next car' }));
     expect(await screen.findByText('What teammates say')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Next car' })).toBeDisabled();

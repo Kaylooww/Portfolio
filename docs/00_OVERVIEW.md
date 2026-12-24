@@ -37,7 +37,7 @@ Two hard constraints shape everything:
 | `vercel.json` CSP + security + cache headers, meta/OG, favicon, robots, sitemap, dialog focus trap, Playwright journeys (3 pass), Lighthouse ≥ 91 a11y / 100 best practices / 100 SEO (78 tests) | ✅ present | 6 |
 | Vercel deploy (`kylecastro.vercel.app`) | ✅ | 6 |
 | Car 07 Peer Reviews: form with optional photo → private GitHub issue → shown once approved (label or Edit Mode → Reviews) | ✅ live | — |
-| Car 01 About Me, Car 02 education timeline, Car 06 "Send a signal" form → private GitHub issue (docs/09) | ✅ present | — |
+| Car 01 About Me, Car 02 education timeline, Car 06 "Page the conductor" form → private GitHub issue (docs/09) | ✅ present | — |
 | Real-Gist publish: Vercel env vars + docs/06 walkthrough | ⏳ owner action | 6 |
 
 ## Run it

@@ -5,7 +5,7 @@ Car 07 shows peer reviews you approved. Until step 3 is done it says "Reviews op
 How it works: a visitor submits the form → `api/reviews.js` (a Vercel function) files it as an issue in your
 **private** repo → you add the label `approved` → the review appears on the site within a few minutes.
 
-## Contact messages (Car 06, "Send a signal")
+## Contact messages (Car 06, "Page the conductor")
 
 The contact form uses the same private repo and token, so it needs no setup of its own. `api/messages.js` files each
 message as an issue titled **Message from …**, with the sender's email if they gave one. Read it on GitHub, reply by email,

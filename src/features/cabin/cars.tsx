@@ -409,10 +409,7 @@ function ContactCar({ profile }: { profile: PortfolioData['profile'] }) {
       meta={`Channels · ${pad2(tiles.length)}`}
       className="max-w-[780px]"
     >
-      <p className="mt-6 font-serif text-5xl leading-none text-cream md:text-7xl">Send a signal.</p>
-      <p className="mt-5 font-mono text-xs leading-5 text-slate-300">Questions, opportunities, or just a hello — the line is open.</p>
-      {messagesOpen && <ContactForm />}
-      <div className="mt-8 flex items-center gap-4">
+      <div className="mt-6 flex items-center gap-4">
         {profile.avatarUrl && (
           <img
             src={profile.avatarUrl}
@@ -427,6 +424,9 @@ function ContactCar({ profile }: { profile: PortfolioData['profile'] }) {
           <p className="text-[15px] text-slate-300">Email is the fastest way to reach me. Code lives on GitHub.</p>
         </div>
       </div>
+      <p className="mt-8 font-serif text-4xl leading-none text-cream sm:text-6xl md:text-7xl">Page the conductor.</p>
+      <p className="mt-5 font-mono text-xs leading-5 text-slate-300">Questions, opportunities, or just a hello — the line is open.</p>
+      {messagesOpen && <ContactForm />}
       <ul className="mt-6 grid gap-4 md:grid-cols-2">
         {tiles.map((t, i) => (
           <li

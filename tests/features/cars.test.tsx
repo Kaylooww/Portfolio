@@ -176,6 +176,12 @@ describe('cars render from data', () => {
     expect(screen.getByRole('region', { name: 'Other' })).toBeInTheDocument();
   });
 
+  it('puts the photo at the top of the contact car, above the heading', () => {
+    render(<Cabin car={5} data={INITIAL_PORTFOLIO_DATA} onNavigate={noop} onExit={noop} />);
+    const photo = screen.getByRole('img', { name: 'Photo of Kyle Angelo C. Castro' });
+    expect(photo.compareDocumentPosition(screen.getByText('Page the conductor.')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
   it('copies the email address (without mailto:) and announces it', async () => {
     const writeText = vi.fn().mockResolvedValue(undefined);
     Object.assign(navigator, { clipboard: { writeText } });

@@ -31,7 +31,7 @@ tokens with `use_figma`, export the train SVG for `public/assets/`.
 ## Known Figma vs. code differences
 
 - Car numbers on the site are one higher than in the Figma frames: Car 01 is About Me, an owner addition with no frame, so Education is Car 02, and so on.
-- Contact (Car 06) opens with a "Send a signal" message form styled after the owner's reference screenshot; Figma's quick-copy tiles sit below it.
+- Contact (Car 06) opens with the owner's photo, then a "Page the conductor" message form styled after the owner's reference screenshot; Figma's quick-copy tiles sit below it.
 - Project Live/Repo labels in frame 06 are placeholders — real URLs come from `portfolio.json`; with blank URLs no link is shown.
 - Exported art in `public/assets/`: `train.svg` (node `28:4413`), `cabin.svg` (`5:17`), `door.svg` (`5:404`, closed). The Figma canvas background rect was stripped; clip-path rects must stay.
 - Card header meta is computed from data: Education is a timeline of every school and shows their count (Figma: one degree, `CIT-U · 3RD YEAR`), Skills shows the real tool count (27; Figma: 21).
