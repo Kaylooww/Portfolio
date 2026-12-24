@@ -203,7 +203,8 @@ export function SectionEditor({ section, data, onChange }: { section: Section; d
           <Text label="Handle" value={p.handle} onChange={setP('handle')} />
           <Text label="Role" value={p.role} onChange={setP('role')} />
           <Text label="Tagline (hero headline)" value={p.tagline} onChange={setP('tagline')} />
-          <Area label="Bio" value={p.bio} onChange={setP('bio')} />
+          <Area label="Bio (front page)" value={p.bio} onChange={setP('bio')} />
+          <Area label="About me (Car 01)" value={p.about} onChange={setP('about')} />
           <Text label="Location" value={p.location} onChange={setP('location')} />
           <Check label="Available for work" value={p.availableForWork} onChange={setP('availableForWork')} />
           <Text label="Photo URL" url value={p.avatarUrl} onChange={setP('avatarUrl')} />
@@ -225,9 +226,10 @@ export function SectionEditor({ section, data, onChange }: { section: Section; d
     }
     case 'Education':
       return (
-        <List items={data.education} onChange={set('education')} prefix="edu" noun="Education" blank={() => ({ degree: '', institution: '', detail: '', coursework: [] })} title={(e) => e.degree}>
+        <List items={data.education} onChange={set('education')} prefix="edu" noun="Education" blank={() => ({ period: '', degree: '', institution: '', detail: '', coursework: [] })} title={(e) => e.degree}>
           {(e, setE) => (
             <>
+              <Text label="Years" value={e.period} onChange={(period) => setE({ ...e, period })} />
               <Text label="Degree" value={e.degree} onChange={(degree) => setE({ ...e, degree })} />
               <Text label="Institution" value={e.institution} onChange={(institution) => setE({ ...e, institution })} />
               <Text label="Detail" value={e.detail} onChange={(detail) => setE({ ...e, detail })} />
@@ -299,7 +301,7 @@ export function SectionEditor({ section, data, onChange }: { section: Section; d
             <>
               <Text label="Title" value={c.title} onChange={(title) => setC({ ...c, title })} />
               <Text label="Issuer" value={c.issuer} onChange={(issuer) => setC({ ...c, issuer })} />
-              <Text label="Group (heading in Car 04)" value={c.group} onChange={(group) => setC({ ...c, group })} />
+              <Text label="Group (heading in Car 05)" value={c.group} onChange={(group) => setC({ ...c, group })} />
               <Text label="Date (YYYY-MM, blank if undated)" value={c.date} onChange={(date) => setC({ ...c, date })} />
               <Text label="Start date (YYYY-MM, only for a date range)" value={c.startDate} onChange={(startDate) => setC({ ...c, startDate })} />
               <Field label="Kind">

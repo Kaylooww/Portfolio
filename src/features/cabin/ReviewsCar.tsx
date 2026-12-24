@@ -16,7 +16,7 @@ export const REVIEW_HASH = '#review';
 
 const errorText = (e: unknown) => (e instanceof Error ? e.message : 'Something went wrong. Please try again.');
 
-/** Car 06: approved peer reviews, and a form whose submissions stay hidden until the owner approves them (docs/09). */
+/** Car 07: approved peer reviews, and a form whose submissions stay hidden until the owner approves them (docs/09). */
 export function ReviewsCar({ owner, service = reviewsService }: { owner: string; service?: ReviewsService }) {
   const [view, setView] = useState<'list' | 'form' | 'sent'>(() => (service.open && window.location.hash === REVIEW_HASH ? 'form' : 'list'));
   const [reviews, setReviews] = useState<Review[] | null>(null);
@@ -43,9 +43,9 @@ export function ReviewsCar({ owner, service = reviewsService }: { owner: string;
 
   return (
     <GlassCard
-      number="06"
+      number="07"
       label="Peer Reviews"
-      meta={reviews?.length ? `Reviews · ${pad2(reviews.length)}` : 'End of line · Car 06'}
+      meta={reviews?.length ? `Reviews · ${pad2(reviews.length)}` : 'End of line · Car 07'}
       title={view === 'form' ? `Worked with ${first}?` : 'What teammates say'}
       className="max-w-[880px]"
     >

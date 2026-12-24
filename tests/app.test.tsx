@@ -17,7 +17,7 @@ async function startAtHero() {
 async function board() {
   await startAtHero();
   fireEvent.click(screen.getAllByRole('button', { name: /click train to board/i })[0]!);
-  await screen.findByText(/Car 01 \/ 06/);
+  await screen.findByText(/Car 01 \/ 07/);
   await settle();
 }
 
@@ -51,7 +51,10 @@ describe('scenes', () => {
 
   it('boards into Car 01 and moves between cars with the dock', async () => {
     await board();
-    expect(screen.getByRole('heading', { name: /Bachelor of Science/ })).toBeInTheDocument();
+    expect(screen.getByText('Hi, I’m Kyle.')).toBeInTheDocument(); // the ride starts with About Me (owner request)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Next car' }));
+    expect(await screen.findByRole('heading', { name: /Bachelor of Science/ })).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: /Projects/ }));
     expect(await screen.findByRole('heading', { name: 'Alloca' })).toBeInTheDocument();
@@ -60,7 +63,7 @@ describe('scenes', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Next car' }));
     expect(await screen.findByRole('heading', { name: /Future Forge/ })).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Next car' }));
-    expect(await screen.findByText('Let’s build something together.')).toBeInTheDocument();
+    expect(await screen.findByText('Send a signal.')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Next car' }));
     expect(await screen.findByText('What teammates say')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Next car' })).toBeDisabled();
@@ -72,9 +75,9 @@ describe('scenes', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Step Outside' }));
     await screen.findByRole('heading', { level: 1 });
     fireEvent.click(screen.getAllByRole('button', { name: /click train to board/i })[0]!);
-    await screen.findByText(/Car 01 \/ 06/);
+    await screen.findByText(/Car 01 \/ 07/);
     fireEvent.click(screen.getByRole('button', { name: 'Next car' }));
-    expect(await screen.findByText(/Car 02 \/ 06 — Skills/)).toBeInTheDocument();
+    expect(await screen.findByText(/Car 02 \/ 07 — Education/)).toBeInTheDocument();
   });
 
   it('steps outside from the HUD button and from Previous on car 01', async () => {
@@ -84,7 +87,7 @@ describe('scenes', () => {
     expect(dock()).not.toBeInTheDocument();
 
     fireEvent.click(screen.getAllByRole('button', { name: /click train to board/i })[0]!);
-    await screen.findByText(/Car 01 \/ 06/);
+    await screen.findByText(/Car 01 \/ 07/);
     fireEvent.click(screen.getByRole('button', { name: 'Step outside' }));
     await screen.findByRole('heading', { level: 1 });
     expect(dock()).not.toBeInTheDocument();
@@ -95,13 +98,13 @@ describe('keyboard, wheel and deep links', () => {
   it('←/→ change cars and Esc steps outside', async () => {
     await board();
     fireEvent.keyDown(window, { key: 'ArrowRight' });
-    expect(await screen.findByText(/Car 02 \/ 06/)).toBeInTheDocument();
+    expect(await screen.findByText(/Car 02 \/ 07/)).toBeInTheDocument();
     await settle();
     fireEvent.keyDown(window, { key: 'ArrowLeft' });
-    expect(await screen.findByText(/Car 01 \/ 06/)).toBeInTheDocument();
+    expect(await screen.findByText(/Car 01 \/ 07/)).toBeInTheDocument();
     await settle();
     fireEvent.keyDown(window, { key: 'ArrowRight', ctrlKey: true });
-    expect(screen.getByText(/Car 01 \/ 06/)).toBeInTheDocument();
+    expect(screen.getByText(/Car 01 \/ 07/)).toBeInTheDocument();
     await settle();
     fireEvent.keyDown(window, { key: 'Escape' });
     expect(await screen.findByRole('heading', { level: 1 })).toBeInTheDocument();
@@ -110,22 +113,22 @@ describe('keyboard, wheel and deep links', () => {
   it('wheel boards from the hero but never changes cars', async () => {
     await startAtHero();
     fireEvent.wheel(window, { deltaY: 120 });
-    expect(await screen.findByText(/Car 01 \/ 06/)).toBeInTheDocument();
+    expect(await screen.findByText(/Car 01 \/ 07/)).toBeInTheDocument();
     await settle();
     for (const deltaY of [120, -120]) {
       fireEvent.wheel(window, { deltaY });
       await act(() => new Promise((r) => setTimeout(r, 100)));
-      expect(screen.getByText(/Car 01 \/ 06/)).toBeInTheDocument();
+      expect(screen.getByText(/Car 01 \/ 07/)).toBeInTheDocument();
     }
   });
 
-  it('opens straight into a car from #car-03 and keeps the hash in step', async () => {
-    window.history.replaceState(null, '', '/#car-03');
+  it('opens straight into a car from #car-04 and keeps the hash in step', async () => {
+    window.history.replaceState(null, '', '/#car-04');
     render(<App />);
     expect(screen.getByRole('heading', { name: 'Alloca' })).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Next car' }));
-    await screen.findByText(/Car 04 \/ 06/);
-    expect(window.location.hash).toBe('#car-04');
+    await screen.findByText(/Car 05 \/ 07/);
+    expect(window.location.hash).toBe('#car-05');
     fireEvent.click(screen.getByRole('button', { name: 'Step Outside' }));
     await screen.findByRole('heading', { level: 1 });
     expect(window.location.hash).toBe('');
@@ -134,9 +137,9 @@ describe('keyboard, wheel and deep links', () => {
   it('parses only valid car hashes', () => {
     expect(carFromHash('#car-01')).toBe(0);
     expect(carFromHash('#car-05')).toBe(4);
-    expect(carFromHash('#car-06')).toBe(5);
-    expect(carFromHash('#review')).toBe(5);
-    expect(carFromHash('#car-07')).toBeNull();
+    expect(carFromHash('#car-07')).toBe(6);
+    expect(carFromHash('#review')).toBe(6);
+    expect(carFromHash('#car-08')).toBeNull();
     expect(carFromHash('#car-3')).toBeNull();
     expect(carFromHash('')).toBeNull();
   });

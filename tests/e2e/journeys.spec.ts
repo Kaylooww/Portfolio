@@ -1,20 +1,21 @@
 import { expect, test, type Page } from '@playwright/test';
+import { POST as postMessage } from '../../api/messages.js';
 import { GET, POST } from '../../api/reviews.js';
 
 declare const process: { env: Record<string, string> }; // no @types/node in this project
 
-const CARS = ['Education', 'Skills', 'Projects', 'Certifications & Awards', 'Contact', 'Peer Reviews'];
+const CARS = ['About Me', 'Education', 'Skills', 'Projects', 'Certifications & Awards', 'Contact', 'Peer Reviews'];
 
 async function rideTheTrain(page: Page) {
   await page.goto('/');
   await page.getByRole('button', { name: /click train to board/i }).first().click({ timeout: 20_000 });
-  await expect(page.getByText('Car 01 / 06')).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByText('Car 01 / 07')).toBeVisible({ timeout: 15_000 });
   const dock = page.getByRole('navigation', { name: 'Train cars' });
   for (const [i, name] of CARS.entries()) {
     // Clicks during a door transition are ignored on purpose, so retry until the car changes.
     await expect(async () => {
       await dock.getByRole('button', { name: new RegExp(name) }).click();
-      await expect(page.getByText(`Car 0${i + 1} / 06`)).toBeVisible({ timeout: 3_000 });
+      await expect(page.getByText(`Car 0${i + 1} / 07`)).toBeVisible({ timeout: 3_000 });
     }).toPass({ timeout: 30_000 });
     await expect(page).toHaveURL(new RegExp(`#car-0${i + 1}$`));
   }
@@ -26,13 +27,13 @@ async function rideTheTrain(page: Page) {
 }
 
 test.describe('visitor journey', () => {
-  test('3D: board, visit all six cars, step outside', async ({ page }) => {
+  test('3D: board, visit all seven cars, step outside', async ({ page }) => {
     await rideTheTrain(page);
   });
 
   test.describe('reduced motion (2D)', () => {
     test.use({ reducedMotion: 'reduce' });
-    test('board, visit all six cars, step outside', async ({ page }) => {
+    test('board, visit all seven cars, step outside', async ({ page }) => {
       await rideTheTrain(page);
     });
   });
@@ -60,7 +61,7 @@ test('owner journey: offline preview edit, then export', async ({ page }) => {
 
 test('narrow screen: the panel keeps its blur and the bar slides to the current car', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
-  await page.goto('/#car-04');
+  await page.goto('/#car-05');
   const bar = page.getByRole('navigation', { name: 'Train cars' });
   const card = page.locator('section.rounded-card');
   // A finished fade-in left on an ancestor turns backdrop-filter off, so the scene shows sharp behind the text.
@@ -79,20 +80,21 @@ test('narrow screen: the panel keeps its blur and the bar slides to the current 
   await settled('Certifications & Awards');
   await expect(async () => {
     await bar.getByRole('button', { name: 'Next car' }).click({ timeout: 1500 });
-    await expect(page.getByText('Car 05 / 06')).toBeVisible({ timeout: 5000 });
+    await expect(page.getByText('Car 06 / 07')).toBeVisible({ timeout: 5000 });
   }).toPass({ timeout: 20_000 });
   await settled('Contact Me');
   // Opened directly, the last tab must fit too, even though its font arrives after the bar first measures itself.
-  await page.goto('/#car-06');
+  await page.goto('/#car-07');
   await page.reload();
   await settled('Peer Reviews');
   await page.waitForTimeout(1000);
   expect(await inView('Peer Reviews')).toBe(true);
 });
 
-test('peer review: submit with a photo, hidden until approved, then shown', async ({ page }) => {
-  // The real server function, talking to an in-memory GitHub.
-  type Issue = { number: number; title: string; body: string; created_at: string; labels: { name: string }[] };
+type Issue = { number: number; title: string; body: string; created_at: string; labels: { name: string }[] };
+
+/** Runs the real server functions against an in-memory GitHub, whose issues it hands to the test. */
+async function withInbox(page: Page, run: (issues: Issue[]) => Promise<void>) {
   const issues: Issue[] = [];
   process.env.VITE_REVIEWS_REPO = 'owner/reviews';
   process.env.REVIEWS_GITHUB_TOKEN = 'test-token-not-real';
@@ -105,15 +107,24 @@ test('peer review: submit with a photo, hidden until approved, then shown', asyn
     const label = new URL(String(url)).searchParams.get('labels');
     return Response.json(issues.filter((i) => !label || i.labels.some((l) => l.name === label)));
   };
-  await page.route('**/api/reviews', async (route) => {
+  await page.route(/\/api\/(reviews|messages)$/, async (route) => {
     const req = route.request();
+    const post = req.url().endsWith('/messages') ? postMessage : POST;
     const type = { 'content-type': req.headers()['content-type'] ?? '' };
-    const res = req.method() === 'POST' ? await POST(new Request(req.url(), { method: 'POST', headers: type, body: req.postData() })) : await GET();
+    const res = req.method() === 'POST' ? await post(new Request(req.url(), { method: 'POST', headers: type, body: req.postData() })) : await GET();
     await route.fulfill({ status: res.status, headers: Object.fromEntries(res.headers), body: await res.text() });
   });
   try {
+    await run(issues);
+  } finally {
+    globalThis.fetch = realFetch;
+  }
+}
+
+test('peer review: submit with a photo, hidden until approved, then shown', async ({ page }) => {
+  await withInbox(page, async (issues) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
-    await page.goto('/#car-06');
+    await page.goto('/#car-07');
     await page.getByRole('button', { name: /Be the first/ }).click();
     await page.locator('input[type=file]').setInputFiles('public/assets/profile.webp');
     await expect(page.getByRole('button', { name: 'Change photo' })).toBeVisible();
@@ -133,9 +144,27 @@ test('peer review: submit with a photo, hidden until approved, then shown', asyn
     await page.reload();
     await expect(page.getByText('“Calm under pressure.”')).toBeVisible();
     await expect(page.locator('li img[src^="data:image/jpeg"]')).toBeVisible();
-  } finally {
-    globalThis.fetch = realFetch;
-  }
+  });
+});
+
+test('contact form: a signal reaches the private inbox and typing never moves the train', async ({ page }) => {
+  await withInbox(page, async (issues) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/#car-06');
+    await page.getByRole('textbox', { name: /Email/ }).fill('alex@example.com');
+    const message = page.getByLabel(/Message/);
+    await message.pressSequentially('Hello Kyle');
+    await message.press('ArrowLeft');
+    await message.press('Escape');
+    await expect(page.getByText('10 / 2000')).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+    await page.getByRole('button', { name: 'Send signal' }).click();
+    await expect(page.getByText(/Signal sent/)).toBeVisible();
+    await expect(message).toHaveValue('');
+    expect(issues.map((i) => i.title)).toEqual(['Message from Anonymous']);
+    expect(issues[0]!.body).toContain('alex@example.com');
+  });
 });
 
 for (const [width, motion] of [[1440, 'no-preference'], [375, 'reduce']] as const) {
@@ -146,7 +175,7 @@ for (const [width, motion] of [[1440, 'no-preference'], [375, 'reduce']] as cons
     await page.goto('/');
     await page.getByRole('link', { name: 'Leave me a review' }).click({ timeout: 20_000 });
     await expect(page.getByLabel(/Your name/)).toBeVisible();
-    await expect(page).toHaveURL(/#car-06$/);
+    await expect(page).toHaveURL(/#car-07$/);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
   });
 }
@@ -155,7 +184,7 @@ for (const width of [1440, 375]) {
   test(`details open at the top and keep their back button on screen at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 });
     await page.emulateMedia({ reducedMotion: 'reduce' });
-    await page.goto('/#car-03');
+    await page.goto('/#car-04');
     const open = page.getByRole('button', { name: 'Details: Memoria' });
     await open.click(); // the last card, so the page is scrolled down
     await expect(page.getByRole('heading', { name: 'Memoria' })).toBeInViewport({ ratio: 1 });

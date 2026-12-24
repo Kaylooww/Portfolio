@@ -19,9 +19,23 @@ export interface ReviewsService {
 
 type Deps = { repo: string; fetch?: typeof fetch };
 
-export function createReviewsService({ repo, fetch: doFetch = (input, init) => globalThis.fetch(input, init) }: Deps): ReviewsService {
-  const offline = () => new StorageError('network', "Couldn't reach the review inbox. Check your connection and try again.");
+const offline = () => new StorageError('network', "Couldn't reach the inbox. Check your connection and try again.");
 
+/** Posts a visitor's form to one of our server functions; throws a message that is safe to show. */
+export async function postToInbox(path: string, body: unknown, fallback: string, doFetch: typeof fetch = (input, init) => globalThis.fetch(input, init)) {
+  const res = await doFetch(path, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  }).catch(() => {
+    throw offline();
+  });
+  if (res.ok) return;
+  const { error } = (await res.json().catch(() => ({}))) as { error?: string };
+  throw new StorageError('unknown', error ?? fallback);
+}
+
+export function createReviewsService({ repo, fetch: doFetch = (input, init) => globalThis.fetch(input, init) }: Deps): ReviewsService {
   // Owner calls go straight to api.github.com with the owner's own token (docs/04), never through our server.
   async function github(creds: Creds, method: string, path: string, body?: unknown): Promise<Response> {
     const res = await doFetch(`https://api.github.com/repos/${repo}/issues${path}`, {
@@ -56,18 +70,7 @@ export function createReviewsService({ repo, fetch: doFetch = (input, init) => g
       }
     },
 
-    async submit(review) {
-      const res = await doFetch('/api/reviews', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(review),
-      }).catch(() => {
-        throw offline();
-      });
-      if (res.ok) return;
-      const { error } = (await res.json().catch(() => ({}))) as { error?: string };
-      throw new StorageError('unknown', error ?? "Your review couldn't be sent. Please try again later.");
-    },
+    submit: (review) => postToInbox('/api/reviews', review, "Your review couldn't be sent. Please try again later.", doFetch),
 
     async loadAll(creds) {
       const res = await github(creds, 'GET', '?state=open&per_page=100');

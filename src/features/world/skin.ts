@@ -22,7 +22,7 @@ type P3 = [number, number, number];
 type Prof = { w: number; yb: number; yt: number; rt: number; rb: number };
 
 // Figma model units: half-width W, height H, nose length Ln, car length L, gap G between cars.
-const W = 2.2, H = 4.6, Ln = 7, L = 23, G = 1, N = 6;
+const W = 2.2, H = 4.6, Ln = 7, L = 23, G = 1, N = 7;
 /** World units per Figma unit: sized so the shell wraps the cabins (|x| ≤ 1.6, y −0.71…3.14). */
 const S = 0.932;
 const Y0 = -0.76; // world y of Figma y = 0
@@ -195,7 +195,7 @@ function patch(rows: P3[][], dz: number, side = 1) {
 const EPS = 0.014 / S; // decals sit this far off the hull
 
 /**
- * Builds the six car shells. Car 01's shell goes into `lead` (the locomotive segment, which holds the real
+ * Builds the seven car shells. Car 01's shell goes into `lead` (the locomotive segment, which holds the real
  * boarding door); the others get their own groups under `root`, returned as segments for the bob animation.
  */
 export function buildSkin(lead: Group, root: Group, headlight: Material) {

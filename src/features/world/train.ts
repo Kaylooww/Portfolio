@@ -1,4 +1,4 @@
-// The hovering six-car train: cabin interiors from the owner's three.js prototype, outer shell from Figma (skin.ts).
+// The hovering seven-car train: cabin interiors from the owner's three.js prototype, outer shell from Figma (skin.ts).
 import {
   BoxGeometry,
   DoubleSide,
@@ -42,7 +42,7 @@ export type Train = {
   segments: { group: Group; index: number }[];
   /** Outer shell, shown while the camera is outside. */
   skin: Object3D[];
-  /** Cabin interiors (cars 01–06 and their gangways), shown while the camera is inside. */
+  /** Cabin interiors (cars 01–07 and their gangways), shown while the camera is inside. */
   cabins: Object3D[];
   highlightMats: MeshStandardMaterial[];
   clickable: Mesh[];
@@ -175,7 +175,7 @@ export function buildTrain(labels: readonly string[]): Train {
   clickable.push(...skin.clickable);
   gangway(5.6);
 
-  // 3. Six passenger cars with panoramic windows, lounge seats and sliding bulkhead doors.
+  // 3. Seven passenger cars with panoramic windows, lounge seats and sliding bulkhead doors.
   CAR_CENTERS_Z.forEach((zc, i) => {
     const accentHex = CAR_ACCENTS[i] ?? 0x38bdf8;
     const accent = new MeshStandardMaterial({ color: accentHex, emissive: accentHex, emissiveIntensity: 0.95, roughness: 0.2 });

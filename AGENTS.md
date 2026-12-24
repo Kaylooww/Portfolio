@@ -2,8 +2,8 @@
 
 ## Project in one paragraph
 A database-free, single-page portfolio for Kyle Angelo C. Castro. The visitor boards a hovering
-six-car bullet train (white exterior hero) and moves through six deep-space cabin cars
-(Education, Skills, Projects, Certifications & Awards, Contact, Peer Reviews). Content is one `portfolio.json`
+seven-car bullet train (white exterior hero) and moves through seven deep-space cabin cars
+(About Me, Education, Skills, Projects, Certifications & Awards, Contact, Peer Reviews). Content is one `portfolio.json`
 in a GitHub Gist with a hardcoded fallback. The owner edits it in-browser via a hidden Edit Mode
 that publishes with their GitHub token.
 

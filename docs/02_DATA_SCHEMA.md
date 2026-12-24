@@ -9,7 +9,8 @@ this document. Phase 1 encodes it as a zod schema in `src/data/schema.ts`; the T
 - `meta.schemaVersion` is bumped on breaking changes; `storageService` migrates older versions.
 - Every list item has a stable string `id` (`proj-…`, `cat-…`). Reorder changes array order, never ids.
 - URLs are validated as `http(s):`, `mailto:` or a same-site path like `/assets/profile.webp` (not `//host`) — no `javascript:` (XSS guard, docs/04).
-- `profile.avatarUrl` is the owner's photo, shown on the hero profile card and in Car 05.
+- `profile.avatarUrl` is the owner's photo, shown on the hero profile card and in Cars 01 and 06.
+- `profile.about` (Car 01 text; a blank line starts a new paragraph) and `education[].period` (e.g. `2022 – 2024`) default to `""`, so older files still validate — no version bump.
 - Optional sections (`experience`) render nothing when empty; cars that would be empty are hidden from the dock.
 - `meta.lastUpdated` is set by `publish()`, not by the editor UI.
 - `projects[].category` and `certifications[].tags` were added in Phase 2 with defaults (`""`, `[]`), so older files still validate — no version bump.
@@ -24,7 +25,8 @@ this document. Phase 1 encodes it as a zod schema in `src/data/schema.ts`; the T
     "handle": "@Kaylooww",
     "role": "BS Information Technology Student · Developer",
     "tagline": "Next stop: my work.",
-    "bio": "A six-car express through education, skills, projects, certifications, contact and peer reviews. Board when ready.",
+    "bio": "A seven-car express through my story, education, skills, projects, certifications, contact and peer reviews. Board when ready.",
+    "about": "I’m a 3rd-year BS Information Technology student…",
     "location": "Cebu City, Philippines",
     "availableForWork": true,
     "avatarUrl": "/assets/profile.webp",
@@ -38,7 +40,8 @@ this document. Phase 1 encodes it as a zod schema in `src/data/schema.ts`; the T
   "education": [
     {
       "id": "edu-1",
-      "degree": "Bachelor of Science in Information Technology (BSIT)",
+      "period": "2024 – Present",
+      "degree": "Bachelor of Science in Information Technology",
       "institution": "Cebu Institute of Technology – University",
       "detail": "3rd Year, Section G1",
       "coursework": [
@@ -101,11 +104,12 @@ private, so it shows no GitHub link; add `repoUrl` once the repo is public. Live
 
 | JSON key | Car | Notes |
 |---|---|---|
-| `education` | 01 | coursework → tag pills |
-| `skills` | 02 | category → row of logo buttons that expand to the name (logos: `src/components/ui/brandLogos.ts`; no logo → first two letters) |
-| `projects` | 03 | 3-column grid; `featured` gets the cyan highlight border; `category` is the card's corner label; Live/GitHub links render only when the URL is set; **Details →** opens an in-card view with `details`, `highlights`, tags and every link (`liveUrl`, `repoUrl`, then `links`). The three detail fields default to empty, so older data still loads |
-| `certifications` | 04 | grouped under `group` headings (in the order groups first appear; blank → "Other"), newest first inside each group (undated last); `kind` ∈ award · hackathon · competition · certification · coursework, emerald label for the first three. Groups collapse/expand; all start collapsed. `imageUrl` is the preview on the card and `pdfUrl` the file it opens (both in `public/assets/certificates/`); a preview image is used because the CSP blocks embedded PDFs. `startDate` turns the date into a range; cards show only the first `highlights` entry (else `issuer`), and "View details" shows everything. `group`, `startDate`, `imageUrl`, `pdfUrl` default to `""` and `highlights` to `[]`, no version bump. |
-| `profile.socials` + `profile.location` | 05 | quick-copy tiles |
-| *(not in this file)* | 06 | peer reviews live as issues in a private GitHub repo; schema in `src/data/review.js`, setup in docs/09 |
-| `experience` | (spec only) | rendered under Car 04 if non-empty; no Figma frame yet |
+| `profile.about`, photo, role, location | 01 | About Me |
+| `education` | 02 | timeline in array order (newest first); coursework → tag pills |
+| `skills` | 03 | category → row of logo buttons that expand to the name (logos: `src/components/ui/brandLogos.ts`; no logo → first two letters) |
+| `projects` | 04 | 3-column grid; `featured` gets the cyan highlight border; `category` is the card's corner label; Live/GitHub links render only when the URL is set; **Details →** opens an in-card view with `details`, `highlights`, tags and every link (`liveUrl`, `repoUrl`, then `links`). The three detail fields default to empty, so older data still loads |
+| `certifications` | 05 | grouped under `group` headings (in the order groups first appear; blank → "Other"), newest first inside each group (undated last); `kind` ∈ award · hackathon · competition · certification · coursework, emerald label for the first three. Groups collapse/expand; all start collapsed. `imageUrl` is the preview on the card and `pdfUrl` the file it opens (both in `public/assets/certificates/`); a preview image is used because the CSP blocks embedded PDFs. `startDate` turns the date into a range; cards show only the first `highlights` entry (else `issuer`), and "View details" shows everything. `group`, `startDate`, `imageUrl`, `pdfUrl` default to `""` and `highlights` to `[]`, no version bump. |
+| `profile.socials` + `profile.location` | 06 | quick-copy tiles below the "Send a signal" form (messages are not in this file: `src/data/message.js`, docs/09) |
+| *(not in this file)* | 07 | peer reviews live as issues in a private GitHub repo; schema in `src/data/review.js`, setup in docs/09 |
+| `experience` | (spec only) | rendered under Car 05 if non-empty; no Figma frame yet |
 | `profile.name/handle/tagline/bio` | hero | top nav + headline |

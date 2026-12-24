@@ -6,11 +6,14 @@ import { SkillIcons } from '../../components/ui/SkillIcons';
 import { TagList } from '../../components/ui/Tag';
 import type { PortfolioData } from '../../data/schema';
 import { formatMonth, pad2 } from '../../lib/format';
+import { messagesOpen } from '../../storage/messagesService';
 import { BackButton } from './BackButton';
+import { ContactForm } from './ContactForm';
 import { ReviewsCar } from './ReviewsCar';
 
-/** The six cars, in train order (docs/02 §Section → car mapping). */
+/** The seven cars, in train order (docs/02 §Section → car mapping). */
 export const CARS = [
+  { label: 'About Me', ambient: 'cyan' },
   { label: 'Education', ambient: 'cyan' },
   { label: 'Skills', ambient: 'violet' },
   { label: 'Projects', ambient: 'cyan' },
@@ -22,37 +25,64 @@ export const CARS = [
 export function CarContent({ car, data }: { car: number; data: PortfolioData }) {
   switch (car) {
     case 0:
-      return <EducationCar education={data.education} />;
+      return <AboutCar profile={data.profile} />;
     case 1:
-      return <SkillsCar skills={data.skills} />;
+      return <EducationCar education={data.education} />;
     case 2:
-      return <ProjectsCar projects={data.projects} />;
+      return <SkillsCar skills={data.skills} />;
     case 3:
-      return <CertificationsCar certifications={data.certifications} />;
+      return <ProjectsCar projects={data.projects} />;
     case 4:
+      return <CertificationsCar certifications={data.certifications} />;
+    case 5:
       return <ContactCar profile={data.profile} />;
     default:
       return <ReviewsCar owner={data.profile.name} />;
   }
 }
 
-function EducationCar({ education }: { education: PortfolioData['education'] }) {
-  const courses = education.reduce((n, e) => n + e.coursework.length, 0);
+function AboutCar({ profile: p }: { profile: PortfolioData['profile'] }) {
+  const facts = [p.role, p.location, p.availableForWork ? 'Available for work' : ''].filter(Boolean);
   return (
-    <GlassCard number="01" label="Education" meta={`Coursework · ${pad2(courses)}`} className="max-w-[760px]">
-      {education.map((e) => (
-        <div key={e.id} className="mt-5">
-          <h3 className="font-display text-[30px] leading-9 font-bold tracking-[-0.01em] text-white">{e.degree}</h3>
-          <p className="mt-5 text-lg text-slate-300">{[e.institution, e.detail].filter(Boolean).join('  •  ')}</p>
-          {e.coursework.length > 0 && (
-            <>
-              <div className="my-6 h-px bg-white/10" />
-              <p className="text-mono-caption text-slate-300">Coursework</p>
-              <TagList items={e.coursework} className="mt-4" />
-            </>
-          )}
+    <GlassCard number="01" label="About Me" meta={p.handle} title={`Hi, I’m ${p.name.split(' ')[0]}.`} className="max-w-[880px]">
+      <div className="mt-6 flex flex-col gap-8 md:flex-row md:items-start">
+        {p.avatarUrl && (
+          <img
+            src={p.avatarUrl}
+            alt={`Photo of ${p.name}`}
+            width={240}
+            height={240}
+            className="size-44 shrink-0 rounded-2xl border border-cyan/30 object-cover object-top md:size-60"
+          />
+        )}
+        <div>
+          <p className="text-lg leading-8 whitespace-pre-line text-slate-200">{p.about}</p>
+          <TagList items={facts} className="mt-6" />
         </div>
-      ))}
+      </div>
+    </GlassCard>
+  );
+}
+
+function EducationCar({ education }: { education: PortfolioData['education'] }) {
+  return (
+    <GlassCard number="02" label="Education" meta={`Timeline · ${pad2(education.length)}`} className="max-w-[760px]">
+      <ol className="mt-7 ml-1.5 space-y-9 border-l border-cyan/30 pl-6 md:pl-8">
+        {education.map((e) => (
+          <li key={e.id} className="relative">
+            <span aria-hidden="true" className="absolute top-[3px] -left-[29.5px] size-2.5 rounded-full bg-cyan md:-left-[37.5px]" />
+            {e.period && <p className="text-mono-label text-cyan">{e.period}</p>}
+            <h3 className="mt-2 font-display text-2xl leading-8 font-bold tracking-[-0.01em] text-white">{e.degree}</h3>
+            <p className="mt-1 text-slate-300">{[e.institution, e.detail].filter(Boolean).join('  •  ')}</p>
+            {e.coursework.length > 0 && (
+              <>
+                <p className="mt-5 text-mono-caption text-slate-300">Coursework</p>
+                <TagList items={e.coursework} className="mt-3" />
+              </>
+            )}
+          </li>
+        ))}
+      </ol>
     </GlassCard>
   );
 }
@@ -61,7 +91,7 @@ function SkillsCar({ skills }: { skills: PortfolioData['skills'] }) {
   const total = skills.reduce((n, s) => n + s.items.length, 0);
   return (
     <GlassCard
-      number="02"
+      number="03"
       label="Skills"
       meta={`Tech stack · ${total} tools`}
       title="Tools I build with"
@@ -102,7 +132,7 @@ function ProjectsCar({ projects }: { projects: PortfolioData['projects'] }) {
   };
 
   return (
-    <GlassCard number="03" label="Projects" meta={`Featured · ${pad2(projects.length)} builds`} className="max-w-[1120px]">
+    <GlassCard number="04" label="Projects" meta={`Featured · ${pad2(projects.length)} builds`} className="max-w-[1120px]">
       {index >= 0 ? (
         <ProjectDetail project={projects[index]!} n={index + 1} onClose={() => setOpenId(null)} />
       ) : (
@@ -228,7 +258,7 @@ function CertificationsCar({ certifications }: { certifications: PortfolioData['
   }
   return (
     <GlassCard
-      number="04"
+      number="05"
       label="Certifications & Awards"
       meta={`Records · ${pad2(certifications.length)}`}
       title="Milestones on the line"
@@ -374,13 +404,15 @@ function ContactCar({ profile }: { profile: PortfolioData['profile'] }) {
 
   return (
     <GlassCard
-      number="05"
+      number="06"
       label="Contact Me"
       meta={`Channels · ${pad2(tiles.length)}`}
-      title="Let’s build something together."
       className="max-w-[780px]"
     >
-      <div className="mt-4 flex items-center gap-4">
+      <p className="mt-6 font-serif text-5xl leading-none text-cream md:text-7xl">Send a signal.</p>
+      <p className="mt-5 font-mono text-xs leading-5 text-slate-300">Questions, opportunities, or just a hello — the line is open.</p>
+      {messagesOpen && <ContactForm />}
+      <div className="mt-8 flex items-center gap-4">
         {profile.avatarUrl && (
           <img
             src={profile.avatarUrl}

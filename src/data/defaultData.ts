@@ -12,7 +12,10 @@ export const INITIAL_PORTFOLIO_DATA: PortfolioData = {
     handle: '@Kaylooww',
     role: '3rd-year BSIT · CIT-U',
     tagline: 'Next stop: my work.',
-    bio: 'A six-car express through education, skills, projects, certifications, contact and peer reviews. Board when ready.',
+    bio: 'A seven-car express through my story, education, skills, projects, certifications, contact and peer reviews. Board when ready.',
+    about:
+      'I’m a 3rd-year BS Information Technology student at Cebu Institute of Technology – University, based in Cebu City. I build web apps, AI tools and games, mostly with React, TypeScript, Python and Java.\n\n' +
+      'I also join hackathons and competitions with my teammates. So far that includes a Top 10 finish at the ALMA Future Forge Hackathon and a Top 25 finish out of 243 at Philippine Startup Challenge XI.',
     location: 'Cebu City, Philippines',
     availableForWork: true,
     avatarUrl: '/assets/profile.webp',
@@ -26,7 +29,8 @@ export const INITIAL_PORTFOLIO_DATA: PortfolioData = {
   education: [
     {
       id: 'edu-1',
-      degree: 'Bachelor of Science in Information Technology (BSIT)',
+      period: '2024 – Present',
+      degree: 'Bachelor of Science in Information Technology',
       institution: 'Cebu Institute of Technology – University',
       detail: '3rd Year, Section G1',
       coursework: [
@@ -38,6 +42,30 @@ export const INITIAL_PORTFOLIO_DATA: PortfolioData = {
         'Agile Project Management',
         'Data Analytics (IT365)',
       ],
+    },
+    {
+      id: 'edu-2',
+      period: '2022 – 2024',
+      degree: 'Senior High School · STEM',
+      institution: 'Cebu Institute of Technology – University',
+      detail: 'Graduated with Honors',
+      coursework: [],
+    },
+    {
+      id: 'edu-3',
+      period: '2018 – 2022',
+      degree: 'Junior High School',
+      institution: 'Three H Redwood Academy',
+      detail: 'Graduated with Honors',
+      coursework: [],
+    },
+    {
+      id: 'edu-4',
+      period: '2012 – 2018',
+      degree: 'Elementary',
+      institution: 'Three H Redwood Academy',
+      detail: '',
+      coursework: [],
     },
   ],
   skills: [

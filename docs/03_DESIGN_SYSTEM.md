@@ -14,7 +14,8 @@ mirrors these as Tailwind v4 `@theme` tokens — change them in Figma first, the
 | `space` | `#040612` | interior backdrop |
 | `cyan` | `#38BDF8` | neon trim, closed-door seam, focus rings, primary accent |
 | `emerald` | `#34D399` | open-door seam, status dots, success |
-| `violet` | `#A78BFA` | Car 02 ambient shift |
+| `violet` | `#A78BFA` | Skills car ambient shift |
+| `cream` | `#F4F1E8` | "Send a signal." heading only (Cormorant Garamond, owner reference) |
 | `glass` | `#0A0F1E` @ 88% | glass card fill `rgba(10,15,30,0.88)` (Figma: 72%; raised for readability, bottom bar 90%) |
 | `steel` | `#1B2540` | cabin metal |
 | `panel` | `#0B1224` | cabin wall panels |

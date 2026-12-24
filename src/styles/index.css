@@ -16,9 +16,11 @@
   --color-glass: #0a0f1e;
   --color-steel: #1b2540;
   --color-panel: #0b1224;
+  --color-cream: #f4f1e8;
 
   --font-display: 'Space Grotesk Variable', ui-sans-serif, system-ui, sans-serif;
   --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-serif: 'Cormorant Garamond Variable', ui-serif, Georgia, serif; /* contact heading only */
   --font-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
 
   --radius-card: 24px;

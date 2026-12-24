@@ -5,11 +5,11 @@ import { buildTrain } from '../../src/features/world/train';
 
 // The Figma shell is generated geometry; jsdom can build the buffers (no WebGL needed).
 describe('Figma train shell', () => {
-  const train = buildTrain(['Education', 'Skills', 'Projects', 'Certifications & Awards', 'Contact Me', 'Peer Reviews']);
+  const train = buildTrain(['About Me', 'Education', 'Skills', 'Projects', 'Certifications & Awards', 'Contact Me', 'Peer Reviews']);
   train.group.updateMatrixWorld(true);
 
-  it('has six car shells and five gangways, every vertex finite', () => {
-    expect(train.skin).toHaveLength(11);
+  it('has seven car shells and six gangways, every vertex finite', () => {
+    expect(train.skin).toHaveLength(13);
     for (const part of train.skin)
       part.traverse((o) => {
         if (!(o instanceof Mesh)) return;

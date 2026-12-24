@@ -11,7 +11,7 @@ import { CARS, CarContent } from './cars';
 /** `world`: the 3D scene when WebGL is on; without it the cabin plays the 2D Figma version. */
 type Props = { car: number; data: PortfolioData; onNavigate: (car: number) => void; onExit: () => void; world?: World | null };
 
-// Figma "Violet-Cyan Ambient" (Car 02), blend mode screen.
+// Figma "Violet-Cyan Ambient" (the Skills car), blend mode screen.
 const VIOLET_AMBIENT = {
   background:
     'radial-gradient(50% 50% at 50% 50%, rgb(167 139 250 / .34), rgb(167 139 250 / 0)), linear-gradient(90deg, rgb(56 189 248 / .12), rgb(167 139 250 / 0) 50%, rgb(167 139 250 / .18))',

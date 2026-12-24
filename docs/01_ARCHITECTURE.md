@@ -2,7 +2,7 @@
 
 Static single-page app: **Vite + React 19 + TypeScript (strict) + Tailwind v4**, validated with
 **zod**, tested with **Vitest + Testing Library**. Deployed as static files (Vercel), plus one
-server function for peer reviews (`api/reviews.js`, docs/09).
+server functions for peer reviews and contact messages (`api/`, docs/09).
 
 ## Folder map
 
@@ -17,12 +17,13 @@ src/
     hero/               White exterior hero + train (Figma 02, 02b); 2D fallback when no 3D
     world/              three.js world: Figma train shell (skin.ts), cabins, doors, space, camera (Phase 4)
     cabin/              Cabin shell, glass card, per-car content renderers (Figma 03, 05–08)
-    dock/               Car dock (tabs 01–06, prev/next) + HUD badge / Step Outside / audio
+    dock/               Car dock (tabs 01–07, prev/next) + HUD badge / Step Outside / audio
   edit-mode/            Owner Edit Mode — lazy-loaded chunk, never in the public bundle path
   components/ui/        Design-system primitives: GlassCard, Tag, Pill, Button, Toast, Modal
   lib/                  Small pure helpers (ids, reorder, clipboard, motion prefs)
   styles/index.css      Tailwind import + @theme tokens from Figma
 api/reviews.js          Vercel function: files reviews as private GitHub issues, serves approved ones (plain JS; shares src/data/review.js)
+api/messages.js         Vercel function: files contact messages as private GitHub issues (shares src/data/message.js); _inbox.js is their shared helper
 public/assets/          Exported Figma art (train SVG, emblem)
 tests/                  Vitest specs (unit + component); e2e lives in tests/e2e (Phase 6)
 docs/                   This documentation set

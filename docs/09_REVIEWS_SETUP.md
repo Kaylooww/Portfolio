@@ -1,9 +1,16 @@
-# 09 — Peer reviews setup (owner, one time)
+# 09 — Peer reviews and contact messages (owner setup, one time)
 
-Car 06 shows peer reviews you approved. Until step 3 is done it says "Reviews open soon" and shows no form.
+Car 07 shows peer reviews you approved. Until step 3 is done it says "Reviews open soon" and shows no form.
 
 How it works: a visitor submits the form → `api/reviews.js` (a Vercel function) files it as an issue in your
 **private** repo → you add the label `approved` → the review appears on the site within a few minutes.
+
+## Contact messages (Car 06, "Send a signal")
+
+The contact form uses the same private repo and token, so it needs no setup of its own. `api/messages.js` files each
+message as an issue titled **Message from …**, with the sender's email if they gave one. Read it on GitHub, reply by email,
+then close the issue. Messages never appear on the site, even with the `approved` label. At 30 open messages the form asks
+people to email you instead, so close the ones you have read. For an email alert on each message, do step 4.
 
 ## Inviting people
 
@@ -39,9 +46,9 @@ Project → Settings → Environment Variables:
 
 Never add `VITE_` to the token's name: that would publish it in the page. Never paste it in `.env`, the repo or chat.
 
-## 4. Get an email for each review (optional)
+## 4. Get an email for each review and message (optional)
 
-The token belongs to you, so GitHub treats new reviews as your own activity and stays silent. To get emails:
+The token belongs to you, so GitHub treats new reviews and messages as your own activity and stays silent. To get emails:
 GitHub → Settings → Notifications → Customize email updates → tick **Your own updates**, and watch the repo.
 
 ## 5. Approve

@@ -30,13 +30,15 @@ tokens with `use_figma`, export the train SVG for `public/assets/`.
 
 ## Known Figma vs. code differences
 
+- Car numbers on the site are one higher than in the Figma frames: Car 01 is About Me, an owner addition with no frame, so Education is Car 02, and so on.
+- Contact (Car 06) opens with a "Send a signal" message form styled after the owner's reference screenshot; Figma's quick-copy tiles sit below it.
 - Project Live/Repo labels in frame 06 are placeholders — real URLs come from `portfolio.json`; with blank URLs no link is shown.
 - Exported art in `public/assets/`: `train.svg` (node `28:4413`), `cabin.svg` (`5:17`), `door.svg` (`5:404`, closed). The Figma canvas background rect was stripped; clip-path rects must stay.
-- Card header meta is computed from data: Education shows `COURSEWORK · 07` (Figma: `CIT-U · 3RD YEAR`), Skills shows the real tool count (27; Figma: 21).
-- Car 02 shows skills as logo buttons that expand to the name on press, not text pills (owner request).
+- Card header meta is computed from data: Education is a timeline of every school and shows their count (Figma: one degree, `CIT-U · 3RD YEAR`), Skills shows the real tool count (27; Figma: 21).
+- Car 03 shows skills as logo buttons that expand to the name on press, not text pills (owner request).
 - Hero location shows `profile.location` (no `UTC+8`); the right footer caption reads "Scroll ↓ or click the train".
 - Certification eyebrows are `<month year> · <kind>`, so the Cisco card reads `COURSEWORK` (Figma: `IT227G · COURSEWORK`).
-- Car 06 Peer Reviews (and the train's sixth car) is an owner addition with no Figma frame.
+- Car 07 Peer Reviews is an owner addition with no Figma frame.
 - Glass cards are 88% opaque (Figma 72%) and their grey text is slate-300 (Figma slate-400/500), after reader feedback that the text was hard to read.
 - The audio toggle in the cabin HUD is omitted until the site has audio (a button that does nothing fails a11y).
 - With WebGL on, the whole ride is the three.js world (Phase 4). The train's outer shell is Figma's: `world/skin.ts` rebuilds the projection model that drew frame 02 (same section, nose, canopy, headlights, stripes, windows, KC door at the back of car 01) and the front view uses the frame's camera and lens. Per the owner, the bulkhead doors, cabin interiors and space follow the three.js prototype. The flat Figma art is the fallback for no-WebGL and reduced motion.

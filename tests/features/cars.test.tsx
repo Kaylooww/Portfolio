@@ -14,10 +14,28 @@ async function expectNoAxeViolations(container: HTMLElement) {
 }
 
 describe('cars render from data', () => {
+  it('introduces the owner in the first car', () => {
+    render(<Cabin car={0} data={INITIAL_PORTFOLIO_DATA} onNavigate={noop} onExit={noop} />);
+    expect(screen.getByRole('heading', { level: 2, name: 'About Me' })).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: 'Photo of Kyle Angelo C. Castro' })).toBeInTheDocument();
+    expect(screen.getByText(/BS Information Technology student/)).toBeInTheDocument();
+  });
+
+  it('lists every school with its years, newest first', () => {
+    render(<Cabin car={1} data={INITIAL_PORTFOLIO_DATA} onNavigate={noop} onExit={noop} />);
+    const steps = screen.getAllByRole('heading', { level: 3 }).map((h) => h.closest('li')!.textContent);
+    expect(steps).toEqual([
+      expect.stringMatching(/^2024 – Present.*Bachelor of Science in Information Technology.*Cebu Institute of Technology/),
+      expect.stringMatching(/^2022 – 2024.*Senior High School.*STEM.*Cebu Institute of Technology.*Graduated with Honors/),
+      expect.stringMatching(/^2018 – 2022.*Junior High School.*Three H Redwood Academy.*Graduated with Honors/),
+      expect.stringMatching(/^2012 – 2018.*Elementary.*Three H Redwood Academy$/),
+    ]);
+  });
+
   it('shows skills as named icon buttons that expand to their text, each on its own', () => {
     const data = structuredClone(INITIAL_PORTFOLIO_DATA);
     data.skills[0]!.items.push('Zig'); // no logo on file
-    render(<Cabin car={1} data={data} onNavigate={noop} onExit={noop} />);
+    render(<Cabin car={2} data={data} onNavigate={noop} onExit={noop} />);
     for (const name of INITIAL_PORTFOLIO_DATA.skills.flatMap((s) => s.items)) {
       const button = screen.getByRole('button', { name });
       expect(button).toHaveAttribute('aria-expanded', 'false');
@@ -36,7 +54,7 @@ describe('cars render from data', () => {
     const data = structuredClone(INITIAL_PORTFOLIO_DATA);
     data.projects = data.projects.slice(0, 2).map((p) => ({ ...p, liveUrl: '', repoUrl: '' }));
     data.projects[1]!.repoUrl = 'https://github.com/Kaylooww/pinpoint';
-    render(<Cabin car={2} data={data} onNavigate={noop} onExit={noop} />);
+    render(<Cabin car={3} data={data} onNavigate={noop} onExit={noop} />);
     const links = screen.getAllByRole('link');
     expect(links).toHaveLength(1);
     expect(links[0]).toHaveAttribute('href', 'https://github.com/Kaylooww/pinpoint');
@@ -54,7 +72,7 @@ describe('cars render from data', () => {
       links: [{ id: 'lnk-1', label: 'Demo video', url: 'https://example.com/demo' }],
     });
     const onExit = vi.fn();
-    render(<Cabin car={2} data={data} onNavigate={noop} onExit={onExit} />);
+    render(<Cabin car={3} data={data} onNavigate={noop} onExit={onExit} />);
     const card = screen.getByRole('button', { name: 'Details: PinPoint' });
     fireEvent.click(card);
     expect(screen.getByRole('heading', { level: 3, name: 'PinPoint' })).toBeInTheDocument();
@@ -77,7 +95,7 @@ describe('cars render from data', () => {
   });
 
   it('groups certifications under headings, newest first within each group', () => {
-    render(<Cabin car={3} data={INITIAL_PORTFOLIO_DATA} onNavigate={noop} onExit={noop} />);
+    render(<Cabin car={4} data={INITIAL_PORTFOLIO_DATA} onNavigate={noop} onExit={noop} />);
     const groups = screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent);
     expect(groups).toEqual([
       'Hackathons & Competition04',
@@ -97,7 +115,7 @@ describe('cars render from data', () => {
   });
 
   it('collapses and expands each certification group on its own', () => {
-    render(<Cabin car={3} data={INITIAL_PORTFOLIO_DATA} onNavigate={noop} onExit={noop} />);
+    render(<Cabin car={4} data={INITIAL_PORTFOLIO_DATA} onNavigate={noop} onExit={noop} />);
     const group = (name: string) => screen.getByRole('region', { name }).querySelector('details')!;
     expect(document.querySelectorAll('details[open]')).toHaveLength(0); // all start collapsed
     fireEvent.click(group('Hackathons & Competition').querySelector('summary')!);
@@ -110,7 +128,7 @@ describe('cars render from data', () => {
 
   it('shows one description per card and everything else in the details view', () => {
     const onExit = vi.fn();
-    render(<Cabin car={3} data={INITIAL_PORTFOLIO_DATA} onNavigate={noop} onExit={onExit} />);
+    render(<Cabin car={4} data={INITIAL_PORTFOLIO_DATA} onNavigate={noop} onExit={onExit} />);
     const hacks = screen.getByRole('region', { name: 'Hackathons & Competition' });
     fireEvent.click(hacks.querySelector('summary')!);
     expect(within(hacks).getAllByRole('heading', { level: 4 }).map((h) => h.textContent)).toEqual([
@@ -140,7 +158,7 @@ describe('cars render from data', () => {
     ['Events & Research', '13th Research Congress — Certificate of Participation', 'Open PDF', '/assets/certificates/research-congress.pdf'],
     ['Hackathons & Competition', 'Malfunction Hackathon 2026', 'Open certificate', '/assets/certificates/malfunction-hackathon.webp'],
   ])('opens the certificate file from the details view (%s)', async (group, title, link, href) => {
-    const { container } = render(<Cabin car={3} data={INITIAL_PORTFOLIO_DATA} onNavigate={noop} onExit={noop} />);
+    const { container } = render(<Cabin car={4} data={INITIAL_PORTFOLIO_DATA} onNavigate={noop} onExit={noop} />);
     fireEvent.click(screen.getByRole('region', { name: group }).querySelector('summary')!);
     fireEvent.click(screen.getByRole('button', { name: `View details: ${title}` }));
     expect(screen.getByRole('img', { name: `Certificate: ${title}` })).toBeInTheDocument();
@@ -153,14 +171,14 @@ describe('cars render from data', () => {
   it('puts ungrouped certifications under "Other"', () => {
     const data = structuredClone(INITIAL_PORTFOLIO_DATA);
     data.certifications = [{ ...data.certifications[0]!, group: '' }];
-    render(<Cabin car={3} data={data} onNavigate={noop} onExit={noop} />);
+    render(<Cabin car={4} data={data} onNavigate={noop} onExit={noop} />);
     expect(screen.getByRole('region', { name: 'Other' })).toBeInTheDocument();
   });
 
   it('copies the email address (without mailto:) and announces it', async () => {
     const writeText = vi.fn().mockResolvedValue(undefined);
     Object.assign(navigator, { clipboard: { writeText } });
-    render(<Cabin car={4} data={INITIAL_PORTFOLIO_DATA} onNavigate={noop} onExit={noop} />);
+    render(<Cabin car={5} data={INITIAL_PORTFOLIO_DATA} onNavigate={noop} onExit={noop} />);
     await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Copy Email' })));
     expect(writeText).toHaveBeenCalledWith('kaylocastro1@gmail.com');
     expect(screen.getByText('Copied to clipboard')).toBeInTheDocument();

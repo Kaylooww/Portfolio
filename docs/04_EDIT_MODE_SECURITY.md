@@ -57,7 +57,7 @@ minimal, keep the token's scope to Gists only, and rotate it if in doubt.
 ## The server token for peer reviews
 
 `REVIEWS_GITHUB_TOKEN` is a second, separate token: Issues on one private repo only. It lives in Vercel's environment and
-is read only by `api/reviews.js`; it never gets a `VITE_` prefix, and errors never include it. The owner's PAT is never sent
+is read only by the functions in `api/`; it never gets a `VITE_` prefix, and errors never include it. The owner's PAT is never sent
 to our server: Edit Mode moderates by calling `api.github.com` directly. A review is public only if its issue has the
 `approved` label, which the public form cannot set.
 

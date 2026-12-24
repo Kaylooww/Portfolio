@@ -6,9 +6,9 @@ export const CEILING_Y = 2.9;
 export const CAR_LENGTH = 10;
 export const CAR_GAP = 1.2;
 export const CAR_PITCH = CAR_LENGTH + CAR_GAP;
-export const CAR_CENTERS_Z = [0, 1, 2, 3, 4, 5].map((i) => -CAR_PITCH * i);
-/** Interior accent per car: cyan, violet, emerald, amber, pink, orange. */
-export const CAR_ACCENTS = [0x38bdf8, 0xa78bfa, 0x34d399, 0xfbbf24, 0xf472b6, 0xfb923c];
+export const CAR_CENTERS_Z = [0, 1, 2, 3, 4, 5, 6].map((i) => -CAR_PITCH * i);
+/** Interior accent per car: cyan, blue, violet, emerald, amber, pink, orange. */
+export const CAR_ACCENTS = [0x38bdf8, 0x60a5fa, 0xa78bfa, 0x34d399, 0xfbbf24, 0xf472b6, 0xfb923c];
 
 export const LOCO_CENTER_Z = 10.7;
 export const BOARDING_DOOR_LOCAL_X = 1.98; // flush with the Figma shell's flank (skin.ts)

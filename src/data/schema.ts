@@ -30,7 +30,8 @@ export const PortfolioSchema = z.object({
     handle: text,
     role: text,
     tagline: text,
-    bio: text,
+    bio: text, // hero intro
+    about: text.default(''), // Car 01
     location: text,
     availableForWork: z.boolean(),
     avatarUrl: safeUrl,
@@ -38,7 +39,7 @@ export const PortfolioSchema = z.object({
     socials: z.array(z.object({ id, platform: text.min(1), url: safeUrl })),
   }),
   education: z.array(
-    z.object({ id, degree: text.min(1), institution: text, detail: text, coursework: tags }),
+    z.object({ id, period: text.default(''), degree: text.min(1), institution: text, detail: text, coursework: tags }),
   ),
   skills: z.array(z.object({ id, category: text.min(1), items: tags })),
   projects: z.array(
@@ -66,7 +67,7 @@ export const PortfolioSchema = z.object({
       date: text, // "YYYY-MM" or "" when undated
       startDate: text.default(''), // "YYYY-MM", only when it ran over several months
       kind: z.enum(['award', 'hackathon', 'competition', 'certification', 'coursework']),
-      group: text.default(''), // Car 04 heading, e.g. "Web Development"; '' → "Other"
+      group: text.default(''), // Car 05 heading, e.g. "Web Development"; '' → "Other"
       tags: tags.default([]),
       url: safeUrl,
       highlights: tags.default([]),
